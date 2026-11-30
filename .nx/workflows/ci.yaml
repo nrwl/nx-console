@@ -14,7 +14,6 @@ launch-templates: .nx/workflows/agents.yaml
 env:
   NX_CLOUD_NO_TIMEOUTS: 'true'
   NX_PLUGIN_NO_TIMEOUTS: 'true'
-  NX_CLOUD_USE_ULTRACACHE: 'true'
   NX_VERBOSE_LOGGING: 'true'
   NX_BATCH_MODE: 'true'
   GIT_AUTHOR_EMAIL: test@test.com
