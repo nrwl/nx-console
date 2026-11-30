@@ -69,6 +69,10 @@ internal class SdkLspTestHarness(project: Project, root: VirtualFile, remote: La
             ),
         )
         setField("state", LspServerState.Running)
+        // Finish fixture editor processing before the SDK can discover this client.
+        PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue()
+        NonBlockingReadActionImpl.waitForAsyncTaskCompletion()
+        PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue()
         servers.add(server)
     }
 
