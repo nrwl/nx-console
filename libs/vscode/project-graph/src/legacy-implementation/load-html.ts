@@ -45,7 +45,7 @@ export function loadError(errorMessage: string | null) {
           padding: 20px;
         }
       </style>
-      <p>Unable to load the project graph. The following error occured:</p>
+      <p>Unable to load the project graph. The following error occurred:</p>
       <pre>${escapeHtml(errorMessage)}</pre>
     `;
   }

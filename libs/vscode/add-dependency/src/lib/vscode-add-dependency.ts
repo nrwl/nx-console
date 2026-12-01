@@ -169,7 +169,7 @@ async function addDependency(
   } catch (e) {
     logAndShowTaskCreationError(
       e,
-      `An error occured while adding ${dependency}. Please see the logs for more information.`,
+      `An error occurred while adding ${dependency}. Please see the logs for more information.`,
     );
   }
 }

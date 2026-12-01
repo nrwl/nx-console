@@ -38,7 +38,7 @@ export function logAndShowTaskCreationError(error: any, message?: string) {
   window
     .showErrorMessage(
       message ??
-        'An error occured while running the task. Please see the logs for more information.',
+        'An error occurred while running the task. Please see the logs for more information.',
       'Open Logs',
       'OK',
     )
