@@ -20,6 +20,8 @@ import {
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
+// Prep can run alongside other Gradle tasks that write to the default build directory.
+const buildDir = 'dist/apps/intellij-e2e-build';
 const output = join(root, 'dist/apps/intellij/e2e-prepare');
 const sandbox = join(root, 'dist/apps/intellij/e2e-staging/sandbox');
 await rm(sandbox, { recursive: true, force: true });
@@ -33,7 +35,7 @@ const result = spawnSync(
     // Concurrent Gradle builds in one checkout race on IntelliJ platform local artifact metadata.
     '--parallel=1',
     '--excludeDependsOn=false',
-    '--args=--max-workers=2 --priority=low -Dorg.gradle.jvmargs=-Xmx512m -Pkotlin.daemon.jvmargs=-Xmx1g',
+    `--args=--max-workers=2 --priority=low -Dorg.gradle.jvmargs=-Xmx512m -Pkotlin.daemon.jvmargs=-Xmx1g -PnxConsole.buildDir=${buildDir}`,
   ],
   {
     cwd: root,
@@ -54,7 +56,7 @@ const result = spawnSync(
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
 const launch = JSON.parse(
-  await readFile(join(root, 'dist/apps/intellij/e2e-launch.json'), 'utf8'),
+  await readFile(join(root, buildDir, 'e2e-launch.json'), 'utf8'),
 );
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });

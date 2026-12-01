@@ -36,7 +36,14 @@ val enablePluginVerification =
     System.getenv("CI") == null ||
         gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "verifyPlugin" }
 
-layout.buildDirectory = file("${rootDir}/dist/apps/intellij")
+layout.buildDirectory.set(
+    layout.dir(
+        providers
+            .gradleProperty("nxConsole.buildDir")
+            .map { rootProject.file(it) }
+            .orElse(rootProject.file("dist/apps/intellij"))
+    )
+)
 
 plugins {
     id("dev.nx.gradle.project-graph") version ("0.1.27")
