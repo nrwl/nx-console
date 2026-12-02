@@ -74,11 +74,8 @@ common-init-steps: &common-init-steps
       - name: Restore Gradle Dependency Cache
         uses: 'nrwl/nx-cloud-workflows/v4/workflow-steps/cache/main.yaml'
         inputs:
-          key: 'gradle.properties|gradle/wrapper/gradle-wrapper.properties|"gradle-idea-installer"'
-          paths: |
-            ~/.gradle/caches/modules-2/files-2.1/idea
-            ~/.gradle/caches/modules-2/metadata-2.107
-            ~/.gradle/caches/modules-2/resources-2.1
+          key: 'gradle.properties|gradle/wrapper/gradle-wrapper.properties|"gradle-modules"'
+          paths: '~/.gradle/caches/modules-2'
           base-branch: 'master'
   # Fill the dependency cache on a miss: the first agent to finish stores it, and an agent that ran
   # no Gradle task would store it without the IntelliJ installer.
@@ -88,8 +85,6 @@ common-init-steps: &common-init-steps
       if [ ! -d "$HOME/.gradle/caches/modules-2/files-2.1/idea" ]; then
         ./gradlew nxProjectReport --no-configuration-cache --parallel --warning-mode none "-PworkspaceRoot=$PWD"
       fi
-      # TEMPORARY timing probe, removed before review: same Gradle run on a cache hit.
-      time ./gradlew nxProjectReport --no-configuration-cache --parallel --warning-mode none "-PworkspaceRoot=$PWD"
   # No graph prewarm: Nx Cloud restores the workspace data (project graph and @nx/gradle report)
   # that master last uploaded, and @nx/gradle only reruns Gradle when its build-file hash differs.
 
