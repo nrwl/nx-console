@@ -22,6 +22,14 @@ common-init-steps: &common-init-steps
           key: 'gradle/wrapper/gradle-wrapper.properties|"gradle-wrapper-dists"'
           paths: '~/.gradle/wrapper/dists'
           base-branch: 'master'
+      # Gradle's dependency cache, mostly the 1.6 GB IntelliJ IDEA Ultimate installer that the
+      # @nx/gradle graph and every IntelliJ task resolve. Without it, each agent downloads it again.
+      - name: Restore Gradle Dependency Cache
+        uses: 'nrwl/nx-cloud-workflows/v4/workflow-steps/cache/main.yaml'
+        inputs:
+          key: 'gradle.properties|gradle/wrapper/gradle-wrapper.properties|"gradle-modules"'
+          paths: '~/.gradle/caches/modules-2'
+          base-branch: 'master'
       - name: Restore Browser Binary Cache
         uses: 'nrwl/nx-cloud-workflows/v4/workflow-steps/cache/main.yaml'
         inputs:
@@ -66,6 +74,11 @@ common-init-steps: &common-init-steps
             ./gradlew --version && break
             if [ "$attempt" -eq 3 ]; then exit 1; fi
           done
+          # Same for the dependency cache: the first agent to finish stores it, and an agent that
+          # ran no Gradle task would store it without the IntelliJ installer.
+          if [ ! -d "$HOME/.gradle/caches/modules-2/files-2.1/idea" ]; then
+            ./gradlew nxProjectReport --no-configuration-cache --parallel --warning-mode none "-PworkspaceRoot=$PWD"
+          fi
       - name: Install Node Modules
         uses: 'nrwl/nx-cloud-workflows/v4/workflow-steps/install-node-modules/main.yaml'
   # No graph prewarm: Nx Cloud restores the workspace data (project graph and @nx/gradle report)
