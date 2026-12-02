@@ -1010,12 +1010,12 @@
       },
       {
         "view": "nxCloudRecentCIPE",
-        "contents": "An error occured while accessing the Nx Cloud API. \n [View Error Output](command:nxCloud.viewRecentError)",
+        "contents": "An error occurred while accessing the Nx Cloud API. \n [View Error Output](command:nxCloud.viewRecentError)",
         "when": "nxCloudView.error == other"
       },
       {
         "view": "nxCloudRecentCIPE",
-        "contents": "A network error occured while accessing the Nx Cloud API. \n Please check your internet connection and try again. \n [Refresh Nx Cloud View](command:nxCloud.refresh)",
+        "contents": "A network error occurred while accessing the Nx Cloud API. \n Please check your internet connection and try again. \n [Refresh Nx Cloud View](command:nxCloud.refresh)",
         "when": "nxCloudView.error == network"
       },
       {
