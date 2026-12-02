@@ -85,6 +85,8 @@ common-init-steps: &common-init-steps
       if [ ! -d "$HOME/.gradle/caches/modules-2/files-2.1/idea" ]; then
         ./gradlew nxProjectReport --no-configuration-cache --parallel --warning-mode none "-PworkspaceRoot=$PWD"
       fi
+      # TEMPORARY timing probe, removed before review: same Gradle run on a cache hit.
+      time ./gradlew nxProjectReport --no-configuration-cache --parallel --warning-mode none "-PworkspaceRoot=$PWD"
   # No graph prewarm: Nx Cloud restores the workspace data (project graph and @nx/gradle report)
   # that master last uploaded, and @nx/gradle only reruns Gradle when its build-file hash differs.
 
