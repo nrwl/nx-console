@@ -4055,34 +4055,33 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@nx/conformance@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/conformance@npm:24.2.0-beta.1"
+"@nx/conformance@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/conformance@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
     ajv: "npm:^8.0.0"
     picocolors: "npm:^1.1.0"
     semver: "npm:^7.6.3"
     tslib: "npm:^2.3.0"
     yargs: "npm:^17.6.2"
   peerDependencies:
-    "@nx/js": 24.2.0-beta.1
+    "@nx/js": 24.2.0-beta.2
     esbuild: ">=0.19.2 <1.0.0"
   peerDependenciesMeta:
     esbuild:
       optional: true
-  checksum: 10c0/017834efd43964af920e252de11888603fb2b735415389c52b0e675db0e3e51aa7e5ba490777b52e5909c08f84b6c06f32486f86ee1bc485cafd6ce2d44581fd
+  checksum: 10c0/21ca16875c5bc84d4bc8a489e6df53788a4b9521a704ba3711736132107758ced0118ceb96116efb05a16e7188012618c65498bcc7f51d89e16158af549ad652
   languageName: node
   linkType: hard
 
-"@nx/cypress@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/cypress@npm:24.2.0-beta.1"
+"@nx/cypress@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/cypress@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/eslint": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@phenomnomnominal/tsquery": "npm:~6.2.0"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/eslint": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     semver: "npm:^7.6.3"
     tree-kill: "npm:^1.2.2"
     tslib: "npm:^2.3.0"
@@ -4091,7 +4090,7 @@ __metadata:
   peerDependenciesMeta:
     cypress:
       optional: true
-  checksum: 10c0/b74712ba5ff433fc7c90b25c3272991dec690d883de142a0c06078b9176861e2541435c77a94cf51a6e153620187c14f9e5b6b8d246fb3f94eda9abe00faf755
+  checksum: 10c0/de9074a2e9794168745da67c2ec7a073c61ba3466f4faa012f3b011bf3005f8989c5a423c99f5f40c27f5df9203e7691cb9229247d7a788736195d84bc012c1a
   languageName: node
   linkType: hard
 
@@ -4132,18 +4131,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nx/devkit@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/devkit@npm:24.2.0-beta.1"
+"@nx/devkit@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/devkit@npm:24.2.0-beta.2"
   dependencies:
     ejs: "npm:5.0.1"
+    esquery: "npm:^1.7.0"
     minimatch: "npm:11.0.8"
     semver: "npm:^7.6.3"
     tslib: "npm:^2.3.0"
     yargs-parser: "npm:21.1.1"
   peerDependencies:
     nx: ">= 23 <= 25 || ^24.0.0-0"
-  checksum: 10c0/f95754cfefc00cb8b9ccef291e479d284e3bfd2202d95c8b3c2f0f5d38779f82a4fadfb9508d331dea922602752976df322fb1b9aad0b0b2fa19243ce8e8a4d6
+  checksum: 10c0/7156adc9f13edf52c93bf3ce7fef4110dc0879c1f154c1736a02582b77fdd9e7af0ae865946c38717074a9693c36a7f051b8f739b82c4fa50be18456b7ff1df8
   languageName: node
   linkType: hard
 
@@ -4160,12 +4160,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nx/esbuild@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/esbuild@npm:24.2.0-beta.1"
+"@nx/esbuild@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/esbuild@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     picocolors: "npm:^1.1.0"
     tinyglobby: "npm:^0.2.12"
     tsconfig-paths: "npm:^4.1.2"
@@ -4175,18 +4175,16 @@ __metadata:
   peerDependenciesMeta:
     esbuild:
       optional: true
-  checksum: 10c0/de03ad44944b81fd33c0d08733a6c18b09b1ba2f1b927ef74255b23e484d823319380bf245c218469278a74d3d20540ef35fe7480963b7484f758688ac4a7f9b
+  checksum: 10c0/b57c4cab1b982efaa9f3ef2c78d78170b8da78b1de6f469fb900aa08c8312490e512eefe24a6805892e6a4633093aa77b23328fa915571be03762cc6dbd385f5
   languageName: node
   linkType: hard
 
-"@nx/eslint-plugin@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/eslint-plugin@npm:24.2.0-beta.1"
+"@nx/eslint-plugin@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/eslint-plugin@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@phenomnomnominal/tsquery": "npm:~6.2.0"
-    "@typescript-eslint/type-utils": "npm:^8.58.0"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     "@typescript-eslint/utils": "npm:8.73.0"
     confusing-browser-globals: "npm:^1.0.9"
     globals: "npm:^17.0.0"
@@ -4212,21 +4210,21 @@ __metadata:
       optional: true
     typescript-eslint:
       optional: true
-  checksum: 10c0/11aeba8e52bb6c753543ce43be05e32afee4202608c26b37f919437dbf17a69a969404c09792d152f4bda2fc0374923af5f4ae82974ee028c7fae2144d256609
+  checksum: 10c0/a7d2de04d014752f58d82a3c00b567b0e55a59f8003d91255ecc39bbbd1ba4d180f22740a3a9a64bdedc84f48fb05da649a9f41901c1e66e57aae6ea26a62b6d
   languageName: node
   linkType: hard
 
-"@nx/eslint@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/eslint@npm:24.2.0-beta.1"
+"@nx/eslint@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/eslint@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     semver: "npm:^7.6.3"
     tslib: "npm:^2.3.0"
     typescript: "npm:~6.0.3"
   peerDependencies:
-    "@nx/jest": 24.2.0-beta.1
+    "@nx/jest": 24.2.0-beta.2
     "@zkochan/js-yaml": 0.0.7
     eslint: ^9.0.0 || ^10.0.0
   peerDependenciesMeta:
@@ -4234,28 +4232,27 @@ __metadata:
       optional: true
     "@zkochan/js-yaml":
       optional: true
-  checksum: 10c0/b78cd8a8f40a9683e0841c67f2fdf3e3f55df180da9870800eb921643ed6b95f26b87b79a6b8787325508ed600d5683971ffee600affe77311932059e6f47eda
+  checksum: 10c0/cd8463fa1e9ed8e98166ffd4a6826442dfaa432bf77c5ab33361925a55e9770bd4d7e122f723d9ae2e357dd843a6b1ac375d46ac81ebdc44849b9125cfde036b
   languageName: node
   linkType: hard
 
-"@nx/gradle@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/gradle@npm:24.2.0-beta.1"
+"@nx/gradle@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/gradle@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
     toml-eslint-parser: "npm:^0.10.0"
     tslib: "npm:^2.3.0"
-  checksum: 10c0/c03984e2a010788e5adc0ab74acf7b36f7805f3e64b9d89f312377e99aaad63ae7f546127b58f4b11928d6b13d787d507952d976e2a3697e7ad3a8bca05fdb4d
+  checksum: 10c0/08c86d39fa350fe2cc3ea85284bd4ca1bc082b2410a3dd6b3f59d7e2495b67b28191ebce85eaeb0ffcf1fbff09dff5549245d2469adaccc9375c830509251bf1
   languageName: node
   linkType: hard
 
-"@nx/jest@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/jest@npm:24.2.0-beta.1"
+"@nx/jest@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/jest@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@phenomnomnominal/tsquery": "npm:~6.2.0"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     identity-obj-proxy: "npm:3.0.0"
     jest-config: "npm:^30.0.2"
     jest-resolve: "npm:^30.0.2"
@@ -4277,13 +4274,13 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/749ee3f933e578689f0b7bae825697b42e160ec3da3c8315ce2271de963d61b2a5858568a54d89af15d79bee28dae7aabb2f2a17450f01b1a8f5c95e4be588e5
+  checksum: 10c0/8a75ff7896cb861f77ac62930295d671c8c319462f57e0124a5b9a7928ff1a0fad086ca92420e0dea4c2aa9f254f563e781cb402d0f0770d01073c7012b698fe
   languageName: node
   linkType: hard
 
-"@nx/js@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/js@npm:24.2.0-beta.1"
+"@nx/js@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/js@npm:24.2.0-beta.2"
   dependencies:
     "@babel/core": "npm:^7.29.6"
     "@babel/plugin-proposal-decorators": "npm:^7.22.7"
@@ -4295,8 +4292,8 @@ __metadata:
     "@babel/preset-env": "npm:^7.23.2"
     "@babel/preset-typescript": "npm:^7.22.5"
     "@babel/runtime": "npm:^7.22.6"
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/workspace": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/workspace": "npm:24.2.0-beta.2"
     "@zkochan/js-yaml": "npm:0.0.7"
     babel-plugin-const-enum: "npm:^1.0.1"
     babel-plugin-macros: "npm:^3.1.0"
@@ -4316,7 +4313,7 @@ __metadata:
     tslib: "npm:^2.3.0"
   peerDependencies:
     "@swc/cli": ">=0.6.0 <0.9.0"
-    nx: 24.2.0-beta.1
+    nx: 24.2.0-beta.2
     typescript: ^5.8.0 || ^6.0.0
     verdaccio: ^6.0.5 || ^7.0.0
   peerDependenciesMeta:
@@ -4328,7 +4325,7 @@ __metadata:
       optional: true
     verdaccio:
       optional: true
-  checksum: 10c0/a5b0d2d296ff2f834a357354f1f76f51597be51fd3df72dfe7eec0381f3158ced91f5704883145a1e85028cdb9c6b89868bba6562a1cd31227677d1b71ea531d
+  checksum: 10c0/16acaf55622d578a25e746f63c7a5ebb5491a9c57458facff232f9749ee5d1e42c3c5984714b44748997e59beb5ae9f575ff0d0cc7542917f33f37e22dfdf674
   languageName: node
   linkType: hard
 
@@ -4437,85 +4434,85 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nx/nx-darwin-arm64@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-darwin-arm64@npm:24.2.0-beta.1"
+"@nx/nx-darwin-arm64@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-darwin-arm64@npm:24.2.0-beta.2"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@nx/nx-darwin-x64@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-darwin-x64@npm:24.2.0-beta.1"
+"@nx/nx-darwin-x64@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-darwin-x64@npm:24.2.0-beta.2"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@nx/nx-freebsd-x64@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-freebsd-x64@npm:24.2.0-beta.1"
+"@nx/nx-freebsd-x64@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-freebsd-x64@npm:24.2.0-beta.2"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@nx/nx-linux-arm-gnueabihf@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-linux-arm-gnueabihf@npm:24.2.0-beta.1"
+"@nx/nx-linux-arm-gnueabihf@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-linux-arm-gnueabihf@npm:24.2.0-beta.2"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@nx/nx-linux-arm64-gnu@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-linux-arm64-gnu@npm:24.2.0-beta.1"
+"@nx/nx-linux-arm64-gnu@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-linux-arm64-gnu@npm:24.2.0-beta.2"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@nx/nx-linux-arm64-musl@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-linux-arm64-musl@npm:24.2.0-beta.1"
+"@nx/nx-linux-arm64-musl@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-linux-arm64-musl@npm:24.2.0-beta.2"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@nx/nx-linux-x64-gnu@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-linux-x64-gnu@npm:24.2.0-beta.1"
+"@nx/nx-linux-x64-gnu@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-linux-x64-gnu@npm:24.2.0-beta.2"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@nx/nx-linux-x64-musl@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-linux-x64-musl@npm:24.2.0-beta.1"
+"@nx/nx-linux-x64-musl@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-linux-x64-musl@npm:24.2.0-beta.2"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@nx/nx-win32-arm64-msvc@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-win32-arm64-msvc@npm:24.2.0-beta.1"
+"@nx/nx-win32-arm64-msvc@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-win32-arm64-msvc@npm:24.2.0-beta.2"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@nx/nx-win32-x64-msvc@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/nx-win32-x64-msvc@npm:24.2.0-beta.1"
+"@nx/nx-win32-x64-msvc@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/nx-win32-x64-msvc@npm:24.2.0-beta.2"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@nx/owners@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/owners@npm:24.2.0-beta.1"
+"@nx/owners@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/owners@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
     jsonc-parser: "npm:^3.2.0"
     minimatch: "npm:11.0.8"
     tslib: "npm:^2.3.0"
-  checksum: 10c0/2f448fa06b5511d4218484f54c9578ae32bf680f5643d0610450a370ff6d62c9a6440d0cf00ef0d2fd9514f9de9c303f6550b1871b9ed55a3ee7758e2fdb6c5b
+  checksum: 10c0/1e66c609854b41dc703414cab084f05333e9ebcb1830eb92876d94d6d6c20ae2f9dcd5893d488f2f870af12e57e24473c7d54aa6c81e0018686df3275ed2d839
   languageName: node
   linkType: hard
 
@@ -4528,19 +4525,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nx/storybook@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/storybook@npm:24.2.0-beta.1"
+"@nx/storybook@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/storybook@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/eslint": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@phenomnomnominal/tsquery": "npm:~6.2.0"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/eslint": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     semver: "npm:^7.6.3"
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@nx/cypress": 24.2.0-beta.1
-    "@nx/web": 24.2.0-beta.1
+    "@nx/cypress": 24.2.0-beta.2
+    "@nx/web": 24.2.0-beta.2
     storybook: ">=8.0.0 <11.0.0"
     typescript: ^5.8.0 || ^6.0.0
   peerDependenciesMeta:
@@ -4550,18 +4546,17 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/5f5fdfcaf89870a46c9060c39022115c7846a6eb4eda724da006f5ed125255f1e64657e0ffafb36d1e0ffec25c983e5310a10dd5a6aa1a907786c06544f8e3c9
+  checksum: 10c0/dbe9d696890f6b10ae4ffbe5dc164c3259e2349979c3d7d48ca8b46ef2b1492ea3f547ad58ff6ee75119d46b31c595ab2e968bce34cc37312943ab0bce41e92f
   languageName: node
   linkType: hard
 
-"@nx/vite@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/vite@npm:24.2.0-beta.1"
+"@nx/vite@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/vite@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@nx/vitest": "npm:24.2.0-beta.1"
-    "@phenomnomnominal/tsquery": "npm:~6.2.0"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
+    "@nx/vitest": "npm:24.2.0-beta.2"
     ajv: "npm:^8.0.0"
     picomatch: "npm:^4.0.7"
     semver: "npm:^7.6.3"
@@ -4572,21 +4567,20 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/931618595d2db2e6986dad985f6e222d1ec4eb061e75e11dcac95e1491c5a4442df7ec62a7e44256cb9a9b3c5ef2472483eb5ec88b83100745a9c42d46a01934
+  checksum: 10c0/e31b9538c4b73abbdf70a0a3602dfe20a4e0b452fd236308522bcde2d69c987acc57a2a830e67baec20ba477892bbd3050be50ffa0e8e7238f2ed01086e5aad7
   languageName: node
   linkType: hard
 
-"@nx/vitest@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/vitest@npm:24.2.0-beta.1"
+"@nx/vitest@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/vitest@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@phenomnomnominal/tsquery": "npm:~6.2.0"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     semver: "npm:^7.6.3"
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@nx/eslint": 24.2.0-beta.1
+    "@nx/eslint": 24.2.0-beta.2
     typescript: ^5.8.0 || ^6.0.0
     vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
     vitest: ^3.0.0 || ^4.0.0 || ^5.0.0
@@ -4599,27 +4593,27 @@ __metadata:
       optional: true
     vitest:
       optional: true
-  checksum: 10c0/3bc90cb3fab58c3a435a9b4266f7e9bdff5d34fae27debdcc03ccdf20b4cc154e2e9ad897a4eb00a1ac31700ceb6fb37cbddd363015f151421e9ba7aeef8a756
+  checksum: 10c0/f5bb87806e9b835ff77e6ae5f4381e4174de4219a86af791e5ce60a149f73b681483520b433d7e2a7543d7c8e44589a8ab7e98a93b17bfcd25be692daac3f8e3
   languageName: node
   linkType: hard
 
-"@nx/web@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/web@npm:24.2.0-beta.1"
+"@nx/web@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/web@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
     detect-port: "npm:^2.1.0"
     http-server: "npm:^14.1.0"
     picocolors: "npm:^1.1.0"
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@nx/cypress": 24.2.0-beta.1
-    "@nx/eslint": 24.2.0-beta.1
-    "@nx/jest": 24.2.0-beta.1
-    "@nx/playwright": 24.2.0-beta.1
-    "@nx/vite": 24.2.0-beta.1
-    "@nx/webpack": 24.2.0-beta.1
+    "@nx/cypress": 24.2.0-beta.2
+    "@nx/eslint": 24.2.0-beta.2
+    "@nx/jest": 24.2.0-beta.2
+    "@nx/playwright": 24.2.0-beta.2
+    "@nx/vite": 24.2.0-beta.2
+    "@nx/webpack": 24.2.0-beta.2
   peerDependenciesMeta:
     "@nx/cypress":
       optional: true
@@ -4633,23 +4627,23 @@ __metadata:
       optional: true
     "@nx/webpack":
       optional: true
-  checksum: 10c0/0afa9cd4bed4175b1d4eb16e5f840e38041e1773efb666c1527b4d5d1b12538381f07b388f8dcacce62d220de40673f9e54c0deb81bb51ed63c06a2a2b5b0c69
+  checksum: 10c0/d7efcbb4d64a3b8075248cb3f3369eb9a3d8135ea8610316d76300eba7efc50bc200e6a2425db1cb761277fa4f6b39c789b24ed3d49aa1ca33771054727b2b1c
   languageName: node
   linkType: hard
 
-"@nx/workspace@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "@nx/workspace@npm:24.2.0-beta.1"
+"@nx/workspace@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "@nx/workspace@npm:24.2.0-beta.2"
   dependencies:
-    "@nx/devkit": "npm:24.2.0-beta.1"
+    "@nx/devkit": "npm:24.2.0-beta.2"
     "@zkochan/js-yaml": "npm:0.0.7"
     chalk: "npm:^4.1.0"
-    nx: "npm:24.2.0-beta.1"
+    nx: "npm:24.2.0-beta.2"
     picomatch: "npm:^4.0.7"
     semver: "npm:^7.6.3"
     tslib: "npm:^2.3.0"
     yargs-parser: "npm:21.1.1"
-  checksum: 10c0/bde1fa314fccc330a289e724c9ebb7eb835ca9f001e5a71c628cb9ac50e569548a9fb87325e2480900bc8865f937eddd452f52896fac8e24410b0184b09c0732
+  checksum: 10c0/056ea234c54ba479f6a41528a27181173dcb761914514553972577779ca97c85d245a2105f969b61e9d32423f0db2c5a5fcdae52fccff904feebe47d1c15f4f0
   languageName: node
   linkType: hard
 
@@ -5219,18 +5213,6 @@ __metadata:
   version: 11.24.2
   resolution: "@oxc-resolver/binding-win32-x64-msvc@npm:11.24.2"
   conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@phenomnomnominal/tsquery@npm:~6.2.0":
-  version: 6.2.0
-  resolution: "@phenomnomnominal/tsquery@npm:6.2.0"
-  dependencies:
-    "@types/esquery": "npm:^1.5.4"
-    esquery: "npm:^1.7.0"
-  peerDependencies:
-    typescript: ">3.0.0"
-  checksum: 10c0/9842cd208f9f2b39cd147e57983b83641bbe8b98ff7c509b05d7c9ae7fba1811e668f7bd646cdfc4c0a5408262de6462c993512eae2fad370c52032cbbeddec7
   languageName: node
   linkType: hard
 
@@ -6148,26 +6130,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/esquery@npm:^1.5.4":
-  version: 1.5.4
-  resolution: "@types/esquery@npm:1.5.4"
-  dependencies:
-    "@types/estree": "npm:*"
-  checksum: 10c0/a9fdd09d42ce2e94a8bcb59fbeb56e87f65c0c140747a64e70f55ceb8cd41b12f0ee5daf6c1e6eee51bc05b7d90e51cebc607dab22c3657d4b9aa299bf4e9873
-  languageName: node
-  linkType: hard
-
 "@types/esrecurse@npm:^4.3.1":
   version: 4.3.1
   resolution: "@types/esrecurse@npm:4.3.1"
   checksum: 10c0/90dad74d5da3ad27606d8e8e757322f33171cfeaa15ad558b615cf71bb2a516492d18f55f4816384685a3eb2412142e732bbae9a4a7cd2cf3deb7572aa4ebe03
-  languageName: node
-  linkType: hard
-
-"@types/estree@npm:*":
-  version: 1.0.7
-  resolution: "@types/estree@npm:1.0.7"
-  checksum: 10c0/be815254316882f7c40847336cd484c3bc1c3e34f710d197160d455dc9d6d050ffbf4c3bc76585dba86f737f020ab20bdb137ebe0e9116b0c86c7c0342221b8c
   languageName: node
   linkType: hard
 
@@ -6483,19 +6449,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/project-service@npm:8.74.0":
-  version: 8.74.0
-  resolution: "@typescript-eslint/project-service@npm:8.74.0"
-  dependencies:
-    "@typescript-eslint/tsconfig-utils": "npm:^8.74.0"
-    "@typescript-eslint/types": "npm:^8.74.0"
-    debug: "npm:^4.4.3"
-  peerDependencies:
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/29b6578c3430f25cd90cf8147406785979edc4fbb8d4f7b396b8c48dc7bfc8d3efef40ea276e153982cfd91253d64e8babae66daf1412f47974c13582cb98070
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/scope-manager@npm:8.73.0":
   version: 8.73.0
   resolution: "@typescript-eslint/scope-manager@npm:8.73.0"
@@ -6503,16 +6456,6 @@ __metadata:
     "@typescript-eslint/types": "npm:8.73.0"
     "@typescript-eslint/visitor-keys": "npm:8.73.0"
   checksum: 10c0/11940c2f77c5315d462e275be11521b506f6d63dcdfa31478f5e24994cfca9453c3a80809cd51f8b01a4a9d537c275af4efe6996b15748a9631bac8d046e9f66
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/scope-manager@npm:8.74.0":
-  version: 8.74.0
-  resolution: "@typescript-eslint/scope-manager@npm:8.74.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.74.0"
-    "@typescript-eslint/visitor-keys": "npm:8.74.0"
-  checksum: 10c0/35039784e5f52cf4c76c23a7f975ec24d3ab4ba8a9f446711532a693d9644bda5f14efab5690aaed8a48353fe35519f6fe42823c61a3a4cc66cb62757e8f5270
   languageName: node
   linkType: hard
 
@@ -6525,7 +6468,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/tsconfig-utils@npm:8.74.0, @typescript-eslint/tsconfig-utils@npm:^8.73.0, @typescript-eslint/tsconfig-utils@npm:^8.74.0":
+"@typescript-eslint/tsconfig-utils@npm:^8.73.0":
   version: 8.74.0
   resolution: "@typescript-eslint/tsconfig-utils@npm:8.74.0"
   peerDependencies:
@@ -6550,22 +6493,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/type-utils@npm:^8.58.0":
-  version: 8.74.0
-  resolution: "@typescript-eslint/type-utils@npm:8.74.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.74.0"
-    "@typescript-eslint/typescript-estree": "npm:8.74.0"
-    "@typescript-eslint/utils": "npm:8.74.0"
-    debug: "npm:^4.4.3"
-    ts-api-utils: "npm:^2.5.0"
-  peerDependencies:
-    eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/791c3076ee1494ef4e033d7ae2dd1383e45ef091a5f21689bf06330f7bd24bc068e7793a4a7443d27b80e422fda28be384e78d4f4cef5372545e23a03e1c7b95
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/types@npm:8.73.0":
   version: 8.73.0
   resolution: "@typescript-eslint/types@npm:8.73.0"
@@ -6573,7 +6500,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/types@npm:8.74.0, @typescript-eslint/types@npm:^8.73.0, @typescript-eslint/types@npm:^8.74.0":
+"@typescript-eslint/types@npm:^8.73.0":
   version: 8.74.0
   resolution: "@typescript-eslint/types@npm:8.74.0"
   checksum: 10c0/211e96af23e34e61a2d545e9438366ed6c63663fea52d1d6150f293668924df7b76d362e8dcadf47d706fbb4b16159d7f752d1220c8a4ae93706c59f3bc7a123
@@ -6603,29 +6530,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/typescript-estree@npm:8.74.0":
-  version: 8.74.0
-  resolution: "@typescript-eslint/typescript-estree@npm:8.74.0"
-  dependencies:
-    "@typescript-eslint/project-service": "npm:8.74.0"
-    "@typescript-eslint/tsconfig-utils": "npm:8.74.0"
-    "@typescript-eslint/types": "npm:8.74.0"
-    "@typescript-eslint/visitor-keys": "npm:8.74.0"
-    debug: "npm:^4.4.3"
-    minimatch: "npm:^11.0.1"
-    semver: "npm:^7.7.3"
-    tinyglobby: "npm:^0.2.15"
-    ts-api-utils: "npm:^2.5.0"
-  peerDependencies:
-    "@typescript/native": "*"
-    typescript: ">=4.8.4 <6.1.0"
-  peerDependenciesMeta:
-    "@typescript/native":
-      optional: true
-  checksum: 10c0/3a76d861615326ae4ee38b3f5b519e6e4d253f54a125a4bb3713ac6ac33dfad8302c29876e491b2bb6a91b7fbd6e32896e7aa45969962388121fb74835fbe45e
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/utils@npm:8.73.0":
   version: 8.73.0
   resolution: "@typescript-eslint/utils@npm:8.73.0"
@@ -6641,21 +6545,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:8.74.0":
-  version: 8.74.0
-  resolution: "@typescript-eslint/utils@npm:8.74.0"
-  dependencies:
-    "@eslint-community/eslint-utils": "npm:^4.9.1"
-    "@typescript-eslint/scope-manager": "npm:8.74.0"
-    "@typescript-eslint/types": "npm:8.74.0"
-    "@typescript-eslint/typescript-estree": "npm:8.74.0"
-  peerDependencies:
-    eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/d20a9921b7a4579aecf2c3198fd5abab05326db4fe8edbce5305dd1eee92c68a360f7c9f860200b2a19a72da5893e479f070d605d8374440d99aec77aeb33b3a
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/visitor-keys@npm:8.73.0":
   version: 8.73.0
   resolution: "@typescript-eslint/visitor-keys@npm:8.73.0"
@@ -6663,16 +6552,6 @@ __metadata:
     "@typescript-eslint/types": "npm:8.73.0"
     eslint-visitor-keys: "npm:^5.0.0"
   checksum: 10c0/9d5c56ed5e7875f12c79e7604e4a40d63c79e3b377596ac789e994a90737c75dd010a660dc6909ac46113fff3a2f265891c68909db24576251c04e63b95202f6
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/visitor-keys@npm:8.74.0":
-  version: 8.74.0
-  resolution: "@typescript-eslint/visitor-keys@npm:8.74.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.74.0"
-    eslint-visitor-keys: "npm:^5.0.0"
-  checksum: 10c0/8003ed9ff1e00d5a6e44f9c2112b5b210e85e6580f611e8427124587ee85b7c71d66eebc8c52b8b5ad29d02be4e7db9ea5b47fc1f858d463cea1afb369f38999
   languageName: node
   linkType: hard
 
@@ -14401,23 +14280,23 @@ __metadata:
     "@modelcontextprotocol/inspector": "npm:2.12.0"
     "@modelcontextprotocol/node": "npm:2.1.1"
     "@modelcontextprotocol/server": "npm:2.3.1"
-    "@nx/conformance": "npm:24.2.0-beta.1"
-    "@nx/cypress": "npm:24.2.0-beta.1"
-    "@nx/devkit": "npm:24.2.0-beta.1"
+    "@nx/conformance": "npm:24.2.0-beta.2"
+    "@nx/cypress": "npm:24.2.0-beta.2"
+    "@nx/devkit": "npm:24.2.0-beta.2"
     "@nx/enterprise-cloud": "npm:21.0.0-beta.0"
-    "@nx/esbuild": "npm:24.2.0-beta.1"
-    "@nx/eslint": "npm:24.2.0-beta.1"
-    "@nx/eslint-plugin": "npm:24.2.0-beta.1"
-    "@nx/gradle": "npm:24.2.0-beta.1"
-    "@nx/jest": "npm:24.2.0-beta.1"
-    "@nx/js": "npm:24.2.0-beta.1"
-    "@nx/owners": "npm:24.2.0-beta.1"
+    "@nx/esbuild": "npm:24.2.0-beta.2"
+    "@nx/eslint": "npm:24.2.0-beta.2"
+    "@nx/eslint-plugin": "npm:24.2.0-beta.2"
+    "@nx/gradle": "npm:24.2.0-beta.2"
+    "@nx/jest": "npm:24.2.0-beta.2"
+    "@nx/js": "npm:24.2.0-beta.2"
+    "@nx/owners": "npm:24.2.0-beta.2"
     "@nx/powerpack-license": "npm:21.0.0-beta.0"
-    "@nx/storybook": "npm:24.2.0-beta.1"
-    "@nx/vite": "npm:24.2.0-beta.1"
-    "@nx/vitest": "npm:24.2.0-beta.1"
-    "@nx/web": "npm:24.2.0-beta.1"
-    "@nx/workspace": "npm:24.2.0-beta.1"
+    "@nx/storybook": "npm:24.2.0-beta.2"
+    "@nx/vite": "npm:24.2.0-beta.2"
+    "@nx/vitest": "npm:24.2.0-beta.2"
+    "@nx/web": "npm:24.2.0-beta.2"
+    "@nx/workspace": "npm:24.2.0-beta.2"
     "@open-wc/lit-helpers": "npm:0.6.0"
     "@playwright/test": "npm:1.64.1"
     "@storybook/addon-docs": "npm:10.6.2"
@@ -14466,7 +14345,7 @@ __metadata:
     lit: "npm:2.8.0"
     memfs: "npm:3.5.3"
     minimatch: "npm:9.0.9"
-    nx: "npm:24.2.0-beta.1"
+    nx: "npm:24.2.0-beta.2"
     ovsx: "npm:1.3.0"
     playwright: "npm:1.64.1"
     prettier: "npm:3.5.3"
@@ -14509,9 +14388,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"nx@npm:24.2.0-beta.1":
-  version: 24.2.0-beta.1
-  resolution: "nx@npm:24.2.0-beta.1"
+"nx@npm:24.2.0-beta.2":
+  version: 24.2.0-beta.2
+  resolution: "nx@npm:24.2.0-beta.2"
   dependencies:
     "@clack/core": "npm:1.4.3"
     "@clack/prompts": "npm:1.7.0"
@@ -14521,16 +14400,16 @@ __metadata:
     "@isaacs/nonrecursive-glob-match": "npm:1.1.0"
     "@jest/diff-sequences": "npm:30.3.0"
     "@napi-rs/wasm-runtime": "npm:0.2.4"
-    "@nx/nx-darwin-arm64": "npm:24.2.0-beta.1"
-    "@nx/nx-darwin-x64": "npm:24.2.0-beta.1"
-    "@nx/nx-freebsd-x64": "npm:24.2.0-beta.1"
-    "@nx/nx-linux-arm-gnueabihf": "npm:24.2.0-beta.1"
-    "@nx/nx-linux-arm64-gnu": "npm:24.2.0-beta.1"
-    "@nx/nx-linux-arm64-musl": "npm:24.2.0-beta.1"
-    "@nx/nx-linux-x64-gnu": "npm:24.2.0-beta.1"
-    "@nx/nx-linux-x64-musl": "npm:24.2.0-beta.1"
-    "@nx/nx-win32-arm64-msvc": "npm:24.2.0-beta.1"
-    "@nx/nx-win32-x64-msvc": "npm:24.2.0-beta.1"
+    "@nx/nx-darwin-arm64": "npm:24.2.0-beta.2"
+    "@nx/nx-darwin-x64": "npm:24.2.0-beta.2"
+    "@nx/nx-freebsd-x64": "npm:24.2.0-beta.2"
+    "@nx/nx-linux-arm-gnueabihf": "npm:24.2.0-beta.2"
+    "@nx/nx-linux-arm64-gnu": "npm:24.2.0-beta.2"
+    "@nx/nx-linux-arm64-musl": "npm:24.2.0-beta.2"
+    "@nx/nx-linux-x64-gnu": "npm:24.2.0-beta.2"
+    "@nx/nx-linux-x64-musl": "npm:24.2.0-beta.2"
+    "@nx/nx-win32-arm64-msvc": "npm:24.2.0-beta.2"
+    "@nx/nx-win32-x64-msvc": "npm:24.2.0-beta.2"
     "@tybys/wasm-util": "npm:0.9.0"
     "@yarnpkg/lockfile": "npm:1.1.0"
     "@zkochan/js-yaml": "npm:0.0.7"
@@ -14647,7 +14526,7 @@ __metadata:
   bin:
     nx: ./dist/bin/nx.js
     nx-cloud: ./dist/bin/nx-cloud.js
-  checksum: 10c0/f8fcf693538bd4adab82f8544a9d07e7c7bd96405923f84a60601e0fc4bef1b8f08eebeb74e5d7bc3ee0d9ae5c797ae5ae29fa3d56c3b4d6f6847d1fa3645a47
+  checksum: 10c0/49ed915328ac3017afe5dc4c5a98b385a5f6037f4b133e4288eb381cb6814a027cd5cdd7cfa18724e19d13ee1a5e66bfd7ca9bd6781a732fac8459a695068fd4
   languageName: node
   linkType: hard
 
