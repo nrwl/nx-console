@@ -110,4 +110,3 @@ describe('workspace detection', () => {
     });
   });
 });
-// ci-sample: second uncached measurement, reverted in the next commit
