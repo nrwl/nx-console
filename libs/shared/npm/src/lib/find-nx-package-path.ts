@@ -42,9 +42,11 @@ export async function findNxPackagePath(
   }
 }
 
+// Nx 22.7+ moved `src/` and `bin/` under `dist/`. Callers pass forward-slash
+// literals, so the prefix check must not depend on the OS path separator.
 function getNxPathVariants(filePath: string): string[] {
-  const srcPrefix = `src${platform() === 'win32' ? '\\' : '/'}`;
-  if (filePath === 'src' || filePath.startsWith(srcPrefix)) {
+  const [firstSegment] = filePath.split(/[\\/]/);
+  if (firstSegment === 'src' || firstSegment === 'bin') {
     return [filePath, join('dist', filePath)];
   }
 
