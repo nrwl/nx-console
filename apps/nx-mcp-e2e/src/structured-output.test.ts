@@ -1,3 +1,4 @@
+// ci-perf measurement sample 2; reverted in the next commit
 import {
   cleanupNxWorkspace,
   createInvokeMCPInspectorCLI,
