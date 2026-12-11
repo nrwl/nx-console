@@ -171,3 +171,4 @@ describe('nx_workspace filter', () => {
     expect(result.content.length).toBe(1);
   });
 });
+// ci measurement sample 2, reverted in the next commit
