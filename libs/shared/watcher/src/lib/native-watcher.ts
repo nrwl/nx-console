@@ -74,15 +74,30 @@ export class NativeWatcher {
     if (
       typeof native.WorkspaceContext?.prototype?.onWatchEvents === 'function'
     ) {
-      const { workspaceDataDirectoryForWorkspace } = await importNxPackagePath<
-        typeof import('nx/src/utils/cache-directory')
-      >(this.workspacePath, 'src/utils/cache-directory.js', this.logger);
+      const { workspaceDataDirectoryForWorkspace, cacheDirectoryForWorkspace } =
+        await importNxPackagePath<
+          typeof import('nx/src/utils/cache-directory')
+        >(this.workspacePath, 'src/utils/cache-directory.js', this.logger);
       if (this.stopped) return;
-      const context = new native.WorkspaceContext(
+      const dataDirectory = workspaceDataDirectoryForWorkspace(
         this.workspacePath,
-        workspaceDataDirectoryForWorkspace(this.workspacePath),
-        { watch: true },
       );
+      let context: InstanceType<typeof native.WorkspaceContext>;
+      try {
+        context = new native.WorkspaceContext(
+          this.workspacePath,
+          dataDirectory,
+          cacheDirectoryForWorkspace(this.workspacePath),
+          { watch: true },
+        );
+      } catch {
+        // nx < 24.2.0-beta.5 takes (workspaceRoot, dataDirectory, options)
+        context = new (native.WorkspaceContext as any)(
+          this.workspacePath,
+          dataDirectory,
+          { watch: true },
+        );
+      }
       context.onWatchEvents((err, events) => {
         this.processEvents(err, events ?? []);
       });
