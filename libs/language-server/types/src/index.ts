@@ -18,7 +18,7 @@ import type {
   Target,
   TargetConfiguration,
 } from 'nx/src/devkit-exports';
-import type { ConfigureAiAgentsStatusResponse } from 'nx/src/daemon/message-types/configure-ai-agents';
+import type { ConfigureAiAgentsStatusResponse } from 'nx/src/native';
 import { NotificationType, RequestType } from 'vscode-languageserver/node';
 
 export const NxChangeWorkspace: NotificationType<string> = new NotificationType(
