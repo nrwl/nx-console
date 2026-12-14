@@ -87,7 +87,10 @@ describe('getNxCloudOAuthAccessToken', () => {
     );
     expect(runManagedCommand).toHaveBeenCalledWith(
       'npx nx-cloud login --status',
-      expect.objectContaining({ cwd: workspacePath }),
+      expect.objectContaining({
+        cwd: workspacePath,
+        env: expect.objectContaining({ NX_CLOUD_DISABLE_ANALYTICS: 'true' }),
+      }),
     );
   });
 
