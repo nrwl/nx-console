@@ -16,7 +16,6 @@ describe('broken project graph', () => {
   const workspaceName = uniq('nx-mcp-broken-graph-test');
   const testWorkspacePath = join(e2eCwd, workspaceName);
 
-  // Fixture: an empty apps workspace whose nx.json is then corrupted.
   beforeAll(async () => {
     newWorkspace({
       name: workspaceName,
