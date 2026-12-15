@@ -734,8 +734,10 @@ try {
     }
     // The IDE dumps threads when a write action waits over 10s; print the threads that matter.
     const dumps = await readdir(join(output, 'thread-dumps')).catch(() => []);
+    let licenseExpired = false;
     for (const name of dumps.sort().slice(0, 2)) {
       const text = await readFile(join(output, 'thread-dumps', name), 'utf8');
+      licenseExpired ||= text.includes('SubscriptionExpirationDialog');
       const threads = text
         .split(/\n\s*\n/)
         .filter((thread) =>
@@ -746,6 +748,12 @@ try {
       const shown = threads.length ? threads.join('\n\n') : text;
       console.error(
         `\n===== ${name} (${threads.length} matching threads) =====\n${shown.split('\n').slice(0, 1500).join('\n')}`,
+      );
+    }
+    if (licenseExpired) {
+      // The modal expiry dialog blocks the IDE, so every scenario times out.
+      console.error(
+        '\nThe IDE is blocked by its subscription expiration dialog: the IntelliJ IDEA license in IDEA_LICENSE_BASE64 or NX_INTELLIJ_LICENSE_FILE has expired. Renew it (see apps/intellij/AUTOMATION.md).',
       );
     }
     console.error(failure.stack);
