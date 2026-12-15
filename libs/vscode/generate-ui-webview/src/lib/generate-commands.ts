@@ -59,12 +59,9 @@ export async function registerGenerateCommands(context: ExtensionContext) {
     }),
     commands.registerCommand(
       'nx.generate.ui.projectView',
-      (treeItem: NxTreeItem) => {
+      (treeItem?: NxTreeItem) => {
         getTelemetry().logUsage('generate.ui', { source: 'projects-view' });
-        openGenerateUi(
-          undefined,
-          (treeItem.item as ProjectViewItem).nxProject.project,
-        );
+        openGenerateUi(undefined, treeItem?.getProject()?.project);
       },
     ),
     commands.registerCommand(`nx.move`, async (uri?: Uri) => {
