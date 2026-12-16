@@ -158,6 +158,9 @@ async function runRefresh(
     logger?.log(`Refreshing the Nx Cloud login with \`${command}\``);
     await runManagedCommand(command, {
       cwd: workspacePath,
+      // a background refresh is not something the user ran, so it must not
+      // count as nx-cloud CLI usage
+      env: { ...process.env, NX_CLOUD_DISABLE_ANALYTICS: 'true' },
       timeoutMs: REFRESH_TIMEOUT_MS,
     });
   } catch (e) {

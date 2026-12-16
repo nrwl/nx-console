@@ -660,6 +660,19 @@ try {
     if (error.code !== 'ENOENT') failure ??= error;
   }
   try {
+    const logDir = join(sandbox, 'log_runAutomationIde');
+    for (const file of await readdir(logDir, { recursive: true })) {
+      if (!/thread-?dump/i.test(file) || !file.endsWith('.txt')) continue;
+      await mkdir(join(output, 'thread-dumps'), { recursive: true });
+      await copyFile(
+        join(logDir, file),
+        join(output, 'thread-dumps', file.replaceAll('/', '_')),
+      );
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') failure ??= error;
+  }
+  try {
     await rm(runtime, { recursive: true, force: true });
   } catch (error) {
     failure ??= error;
@@ -718,6 +731,30 @@ try {
       } catch {
         console.error(`\n===== ${name}: not written =====`);
       }
+    }
+    // The IDE dumps threads when a write action waits over 10s; print the threads that matter.
+    const dumps = await readdir(join(output, 'thread-dumps')).catch(() => []);
+    let licenseExpired = false;
+    for (const name of dumps.sort().slice(0, 2)) {
+      const text = await readFile(join(output, 'thread-dumps', name), 'utf8');
+      licenseExpired ||= text.includes('SubscriptionExpirationDialog');
+      const threads = text
+        .split(/\n\s*\n/)
+        .filter((thread) =>
+          /AWT-EventQueue|dev\.nx\.console|ReadAction|WriteAction|WriteIntent|RWLock|ThreadingSupport/i.test(
+            thread,
+          ),
+        );
+      const shown = threads.length ? threads.join('\n\n') : text;
+      console.error(
+        `\n===== ${name} (${threads.length} matching threads) =====\n${shown.split('\n').slice(0, 1500).join('\n')}`,
+      );
+    }
+    if (licenseExpired) {
+      // The modal expiry dialog blocks the IDE, so every scenario times out.
+      console.error(
+        '\nThe IDE is blocked by its subscription expiration dialog: the IntelliJ IDEA license in IDEA_LICENSE_BASE64 or NX_INTELLIJ_LICENSE_FILE has expired. Renew it (see apps/intellij/AUTOMATION.md).',
+      );
     }
     console.error(failure.stack);
     process.exitCode = 1;
