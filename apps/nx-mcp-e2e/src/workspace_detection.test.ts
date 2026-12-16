@@ -4,7 +4,6 @@ import {
   defaultVersion,
   e2eCwd,
   newWorkspace,
-  simpleReactWorkspaceOptions,
   uniq,
 } from '@nx-console/shared-e2e-utils';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,7 +21,7 @@ describe('workspace detection', () => {
     beforeAll(async () => {
       newWorkspace({
         name: workspaceName,
-        options: simpleReactWorkspaceOptions,
+        options: { preset: 'apps' },
       });
       invokeMCPInspectorCLI = await createInvokeMCPInspectorCLI(
         e2eCwd,
