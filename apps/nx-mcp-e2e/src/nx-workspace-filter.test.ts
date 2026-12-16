@@ -5,7 +5,6 @@ import {
   defaultVersion,
   e2eCwd,
   newWorkspace,
-  simpleReactWorkspaceOptions,
   uniq,
 } from '@nx-console/shared-e2e-utils';
 import { rmSync } from 'node:fs';
@@ -19,10 +18,15 @@ describe('nx_workspace filter', () => {
   const testWorkspacePath = join(e2eCwd, workspaceName);
 
   beforeAll(async () => {
-    // Create a workspace with the default app
     newWorkspace({
       name: workspaceName,
-      options: simpleReactWorkspaceOptions,
+      options: { preset: 'apps' },
+    });
+
+    addProjectToWorkspace(testWorkspacePath, {
+      name: workspaceName,
+      root: '.',
+      projectType: 'application',
     });
 
     addProjectToWorkspace(testWorkspacePath, {
