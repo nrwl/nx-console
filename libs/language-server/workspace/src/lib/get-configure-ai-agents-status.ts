@@ -1,6 +1,6 @@
 import { lspLogger } from '@nx-console/language-server-utils';
 import { getNxDaemonClient } from '@nx-console/shared-nx-workspace-info';
-import type { ConfigureAiAgentsStatusResponse } from 'nx/src/daemon/message-types/configure-ai-agents';
+import type { ConfigureAiAgentsStatusResponse } from 'nx/src/native';
 
 export async function getConfigureAiAgentsStatus(
   workspacePath: string,
