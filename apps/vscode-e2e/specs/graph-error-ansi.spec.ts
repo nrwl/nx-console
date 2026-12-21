@@ -198,6 +198,6 @@ test('graph errors render readable text in Project Details and diagnostics', asy
       if (existsSync(logs))
         cpSync(logs, join(output, 'logs'), { recursive: true });
     }
-    rmSync(sandbox, { recursive: true, force: true });
+    rmSync(sandbox, { recursive: true, force: true, maxRetries: 3 });
   }
 });
