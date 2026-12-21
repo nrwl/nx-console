@@ -1,20 +1,26 @@
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { npath, xfs } = require('@yarnpkg/fslib');
+const { ZipFS } = require('@yarnpkg/libzip');
 const { mkdtempSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
-const { join } = require('node:path');
+const { join, resolve } = require('node:path');
 
 // Inside dist, Node can resolve missing dependencies from the repo's node_modules.
+const vsix = new ZipFS(
+  npath.toPortablePath(resolve('dist/apps/vscode/nx-console.vsix')),
+  { readOnly: true },
+);
 const dir = mkdtempSync(join(tmpdir(), 'nx-console-vsix-'));
 try {
-  execFileSync('unzip', ['-q', 'dist/apps/vscode/nx-console.vsix', '-d', dir]);
+  xfs.copySync(npath.toPortablePath(dir), '/extension', { baseFs: vsix });
   // The extension host supplies vscode, including base classes used at load time.
   writeFileSync(
-    join(dir, 'extension/node_modules/vscode.js'),
+    join(dir, 'node_modules/vscode.js'),
     'module.exports = new Proxy({}, { get: () => class {} });',
   );
-  const extension = require(join(dir, 'extension'));
+  const extension = require(dir);
   assert.equal(typeof extension.activate, 'function');
 } finally {
+  vsix.discardAndClose();
   rmSync(dir, { recursive: true, force: true });
 }
