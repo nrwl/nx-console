@@ -92,7 +92,6 @@ fs.copySync(
   join(codiconsDestFolder, 'codicon.ttf'),
 );
 
-// TODO(max): we should remove the extra logic around native-bindings and default-tasks-runner -- it might require small refactors in nx
 // copy migrate ui, the rest of nx is bundled
 const nxGraphDestFolder = normalize(
   './dist/apps/vscode/node_modules/nx/src/core/graph',
@@ -105,15 +104,9 @@ const nxGraphSourceFolder = resolveExistingPath([
   './node_modules/nx/dist/src/core/graph',
 ]);
 fs.copySync(nxGraphSourceFolder, nxGraphDestFolder);
-// // this file is required at runtime in the bundle
-fs.writeFileSync(
-  './dist/apps/vscode/native-bindings.js',
-  'module.exports = {};',
-);
-// this file just need to work when using require.resolve('./default-tasks-runner.js')
+
+// The bundled task runner resolves this path during initialization.
 fs.writeFileSync(
   './dist/apps/vscode/default-tasks-runner.js',
   'module.exports = {};',
 );
-//
-fs.writeFileSync('./dist/apps/vscode/nx.wasi.cjs', 'module.exports = {};');

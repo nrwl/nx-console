@@ -25,9 +25,7 @@
           "pnpapi",
           "webpack",
           "@angular-devkit/*",
-          "@nx/key",
-          "@nx/nx*",
-          "*/nx.wasi.cjs"
+          "@nx/key"
         ],
         "thirdParty": true,
         "minify": true,
@@ -72,17 +70,7 @@
         "deleteOutputPath": false,
         "declaration": false,
         "platform": "node",
-        "esbuildOptions": {
-          "mainFields": ["module", "main"],
-          "outExtension": {
-            ".js": ".js"
-          },
-          "treeShaking": true,
-          "loader": {
-            ".node": "dataurl"
-          },
-          "logLevel": "error"
-        }
+        "esbuildConfig": "apps/vscode/esbuild.config.js"
       },
       "configurations": {
         "ci": {
@@ -136,7 +124,13 @@
     "prune-readme": {
       "command": "node ./tools/scripts/prune-vscode-readme.js"
     },
+    "test": {
+      "command": "node apps/vscode/test-package.js",
+      "dependsOn": ["package"],
+      "inputs": ["default", { "dependentTasksOutputFiles": "**/*.vsix" }]
+    },
     "package": {
+      "inputs": ["default", "scripts", { "dependentTasksOutputFiles": "**/*" }],
       "executor": "nx:run-commands",
       "dependsOn": ["build", "^build"],
       "options": {
