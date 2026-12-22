@@ -30,7 +30,7 @@ export async function getNxCloudTerminalOutput(
     ...(await nxCloudAuthHeaders(workspacePath, logger)),
   };
 
-  const access = cipeAccess(workspacePath, nxCloudUrl, headers);
+  const access = cipeAccess(workspacePath, nxCloudUrl, headers['Nx-Cloud-Id']);
   if (access.error) return { error: access.error.message };
 
   const taskId = request.taskId.trim();

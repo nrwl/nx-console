@@ -1,5 +1,5 @@
 import { HttpError } from '@nx-console/shared-utils';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import os, { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
@@ -162,11 +162,21 @@ describe('workspace access refusals', () => {
     expect(mockedNxCloudRequest).toHaveBeenCalledTimes(1);
   });
 
-  it('resumes polling with new credentials and lets refresh retry unchanged credentials', async () => {
+  it('retries when the checkout connects to a different workspace', async () => {
     await poll();
     jest
       .mocked(nxCloudAuthHeaders)
-      .mockResolvedValue({ 'Nx-Cloud-Personal-Access-Token': 'new' });
+      .mockResolvedValue({ 'Nx-Cloud-Id': 'new-id' });
+    expect((await poll()).error?.notify).toBe(true);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it('resumes polling with new credentials and lets refresh retry unchanged credentials', async () => {
+    const config = join(home, '.nxcloud.ini');
+    writeFileSync(config, '[https://cloud.nx.app]');
+    utimesSync(config, 100, 100);
+    await poll();
+    utimesSync(config, 200, 200);
     expect((await poll()).error?.notify).toBe(true);
     mockedNxCloudRequest.mockResolvedValueOnce({
       status: 200,

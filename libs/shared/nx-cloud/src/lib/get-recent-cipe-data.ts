@@ -52,7 +52,12 @@ export async function getRecentCIPEData(
     ...(await nxCloudAuthHeaders(workspacePath, logger)),
   };
 
-  const access = cipeAccess(workspacePath, nxCloudUrl, headers, options?.poll);
+  const access = cipeAccess(
+    workspacePath,
+    nxCloudUrl,
+    headers['Nx-Cloud-Id'],
+    options?.poll,
+  );
   if (access.error) return { error: access.error };
 
   // Skip cache when an explicit branch is requested to ensure we always query for it

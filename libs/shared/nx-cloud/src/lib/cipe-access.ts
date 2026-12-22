@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { getNxCloudConfigMtime } from './nx-cloud-config-ini';
 
 type Refusal = { connection: string; message: string; notified: boolean };
 
@@ -25,12 +26,16 @@ function accessMessage(message: unknown) {
 export function cipeAccess(
   workspace: string,
   url: string,
-  headers: Record<string, string>,
+  workspaceId: string | undefined,
   poll?: 'auto' | 'refresh',
 ) {
   const directory = join(homedir(), '.nx', 'nx-console', 'cipe-access');
   const file = join(directory, hash(workspace));
-  const connection = hash(JSON.stringify([url, headers]));
+  // The CLI writes nxcloud.ini on login. Track the file revision without
+  // persisting any value derived from the user's credentials.
+  const connection = hash(
+    JSON.stringify([url, workspaceId, getNxCloudConfigMtime()]),
+  );
 
   function read(): Refusal | undefined {
     try {
