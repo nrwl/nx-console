@@ -33,15 +33,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Enable Corepack
-        run: corepack enable
       - name: Use Node.js ${{ env.node_version }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
           node-version: ${{ env.node_version }}
           check-latest: true
-          cache: yarn
-      - run: yarn install --immutable
+      - run: corepack yarn install --immutable
       - name: Gradle Wrapper Validation
         uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Setup Java
