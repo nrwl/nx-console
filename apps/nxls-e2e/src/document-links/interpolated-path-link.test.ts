@@ -85,8 +85,8 @@ describe('interpolated path links', () => {
       (l) => l.target && l.target.endsWith('nx.json'),
     );
     expect(workspaceLink).toBeDefined();
-    expect(decodeURI(workspaceLink.target)).toContain(
-      join(workspaceName, 'nx.json'),
+    expect(URI.parse(workspaceLink.target).fsPath).toBe(
+      URI.file(join(e2eCwd, workspaceName, 'nx.json')).fsPath,
     );
 
     // Check project link
@@ -112,8 +112,8 @@ describe('interpolated path links', () => {
       (l) => l.target && l.target.endsWith('project.json'),
     );
     expect(projectLink).toBeDefined();
-    expect(decodeURI(projectLink.target)).toContain(
-      join(workspaceName, 'apps', workspaceName, 'project.json'),
+    expect(URI.parse(projectLink.target).fsPath).toBe(
+      URI.file(projectJsonPath).fsPath,
     );
   });
 
@@ -169,8 +169,8 @@ describe('interpolated path links', () => {
       (l) => l.target && l.target.endsWith('nx.json'),
     );
     expect(workspaceLink).toBeDefined();
-    expect(decodeURI(workspaceLink.target)).toContain(
-      join(workspaceName, 'nx.json'),
+    expect(URI.parse(workspaceLink.target).fsPath).toBe(
+      URI.file(join(e2eCwd, workspaceName, 'nx.json')).fsPath,
     );
 
     // Check project link
@@ -196,8 +196,8 @@ describe('interpolated path links', () => {
       (l) => l.target && l.target.endsWith('project.json'),
     );
     expect(projectLink).toBeDefined();
-    expect(decodeURI(projectLink.target)).toContain(
-      join(workspaceName, 'apps', workspaceName, 'project.json'),
+    expect(URI.parse(projectLink.target).fsPath).toBe(
+      URI.file(projectJsonPath).fsPath,
     );
   });
 });
