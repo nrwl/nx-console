@@ -1,3 +1,13 @@
+import { HttpError } from '@nx-console/shared-utils';
+import { mkdtempSync, rmSync } from 'node:fs';
+import os, { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
+import { getNxCloudTerminalOutput } from './get-nx-cloud-terminal-output';
+import { execSync } from 'child_process';
+import { getRecentCIPEData } from './get-recent-cipe-data';
+import { nxCloudRequest } from './nx-cloud-request';
+
 jest.mock('child_process', () => ({ execSync: jest.fn() }));
 jest.mock('./is-nx-cloud-used', () => ({
   isNxCloudUsed: jest.fn().mockResolvedValue(true),
@@ -9,10 +19,6 @@ jest.mock('./nx-cloud-auth-headers', () => ({
   nxCloudAuthHeaders: jest.fn().mockResolvedValue({}),
 }));
 jest.mock('./nx-cloud-request', () => ({ nxCloudRequest: jest.fn() }));
-
-import { execSync } from 'child_process';
-import { getRecentCIPEData } from './get-recent-cipe-data';
-import { nxCloudRequest } from './nx-cloud-request';
 
 const mockedExecSync = jest.mocked(execSync);
 const mockedNxCloudRequest = jest.mocked(nxCloudRequest);
@@ -56,5 +62,95 @@ describe('getRecentCIPEData', () => {
     });
 
     expect(requestedBranches()).toEqual(['123']);
+  });
+});
+
+describe('workspace access refusals', () => {
+  const logger = { log: jest.fn() };
+  const message = 'Ask an organization admin for access.';
+  const body = JSON.stringify({
+    error: 'Forbidden',
+    code: 'USER_TOKEN_NO_WORKSPACE_ACCESS',
+    message,
+  });
+  const refusal = new HttpError(403, body, {});
+  const poll = (workspace = '/denied') =>
+    getRecentCIPEData(workspace, logger, { poll: 'auto' });
+  const refresh = () =>
+    getRecentCIPEData('/denied', logger, { poll: 'refresh' });
+  const output = () =>
+    getNxCloudTerminalOutput(
+      { runId: 'run', taskId: 'build' },
+      '/denied',
+      logger,
+    );
+  let home: string;
+
+  beforeEach(() => {
+    home = mkdtempSync(join(tmpdir(), 'cipe-access-'));
+    jest.spyOn(os, 'homedir').mockReturnValue(home);
+    mockedNxCloudRequest.mockReset().mockRejectedValue(refusal);
+    jest.mocked(nxCloudAuthHeaders).mockResolvedValue({});
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  it('warns once and skips both requests even after another denied refresh', async () => {
+    expect((await poll()).error).toEqual({
+      type: 'accessDenied',
+      message,
+      notify: true,
+    });
+    expect((await poll()).error?.notify).toBe(false);
+    expect(await output()).toEqual({ error: message });
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(1);
+    expect((await refresh()).error?.notify).toBe(false);
+    await poll();
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
+    expect((await poll('/other')).error?.notify).toBe(true);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the warning for the editor if MCP encountered the refusal first', async () => {
+    await output();
+    expect((await poll()).error?.notify).toBe(true);
+    expect((await poll()).error?.notify).toBe(false);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('resumes polling with new credentials and lets refresh retry unchanged credentials', async () => {
+    await poll();
+    jest
+      .mocked(nxCloudAuthHeaders)
+      .mockResolvedValue({ 'Nx-Cloud-Personal-Access-Token': 'new' });
+    expect((await poll()).error?.notify).toBe(true);
+    mockedNxCloudRequest.mockResolvedValueOnce({
+      status: 200,
+      headers: {},
+      responseText: '{"ciPipelineExecutions":[]}',
+    });
+    expect((await refresh()).info).toEqual([]);
+    await output();
+    expect(mockedNxCloudRequest).toHaveBeenLastCalledWith(
+      'TERMINAL_OUTPUT',
+      expect.anything(),
+    );
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(4);
+  });
+
+  it.each([
+    [new HttpError(401, body, {}), 'authentication'],
+    [new HttpError(500, body, {}), 'other'],
+    [new HttpError(403, 'Forbidden', {}), 'other'],
+    [new HttpError(403, '{"code":"OTHER","message":"Forbidden"}', {}), 'other'],
+    [new Error('timeout'), 'network'],
+  ])('continues polling after %s', async (error, type) => {
+    mockedNxCloudRequest.mockRejectedValue(error);
+    const workspace = '/transient';
+    expect((await poll(workspace)).error?.type).toBe(type);
+    await poll(workspace);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
   });
 });

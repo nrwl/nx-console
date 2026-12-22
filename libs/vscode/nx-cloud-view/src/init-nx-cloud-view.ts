@@ -68,6 +68,9 @@ export function initNxCloudView(context: ExtensionContext) {
           setCloudViewContext(params.viewId);
         },
         setErrorContext: ({ context }) => {
+          if (context.cipeError?.notify) {
+            window.showWarningMessage(context.cipeError.message);
+          }
           setCIPEErrorContext(context.cipeError?.type);
         },
       },

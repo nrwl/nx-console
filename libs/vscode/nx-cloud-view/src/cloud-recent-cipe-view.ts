@@ -413,7 +413,7 @@ class CIPEErrorTreeItem extends BaseRecentCIPETreeItem {
   type = 'cipeError' as const;
 
   constructor(
-    private errorType: 'network' | 'authentication' | 'other',
+    private errorType: CIPEInfoError['type'],
     private errorMessage: string,
   ) {
     super(

@@ -1,0 +1,87 @@
+import { HttpError } from '@nx-console/shared-utils';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+type Refusal = { connection: string; message: string; notified: boolean };
+
+const memoryOnly = new Map<string, Refusal>();
+const hash = (value: string) =>
+  createHash('sha256').update(value).digest('hex');
+
+// nxls and MCP can run in separate processes. Keep one refusal per checkout
+// across editor reloads, without writing credentials to disk.
+export function cipeAccess(
+  workspace: string,
+  url: string,
+  headers: Record<string, string>,
+  poll?: 'auto' | 'refresh',
+) {
+  const directory = join(homedir(), '.nx', 'nx-console', 'cipe-access');
+  const file = join(directory, hash(workspace));
+  const connection = hash(JSON.stringify([url, headers]));
+
+  function read(): Refusal | undefined {
+    try {
+      const value =
+        memoryOnly.get(file) ?? JSON.parse(readFileSync(file, 'utf8'));
+      if (value?.connection === connection && typeof value.message === 'string')
+        return value;
+      rmSync(file, { force: true });
+      memoryOnly.delete(file);
+    } catch {
+      // No saved refusal.
+    }
+  }
+
+  function denied(message: string, notified = false) {
+    const notify = !!poll && !notified;
+    const refusal = { connection, message, notified: notified || notify };
+    try {
+      mkdirSync(directory, { recursive: true, mode: 0o700 });
+      writeFileSync(file, JSON.stringify(refusal), { mode: 0o600 });
+    } catch {
+      memoryOnly.set(file, refusal);
+    }
+    return { type: 'accessDenied' as const, message, notify };
+  }
+
+  function cachedError(saved: Refusal) {
+    if (poll && !saved.notified) return denied(saved.message);
+    return {
+      type: 'accessDenied' as const,
+      message: saved.message,
+      notify: false,
+    };
+  }
+
+  const saved = read();
+  if (saved && poll === 'refresh') {
+    memoryOnly.delete(file);
+    try {
+      rmSync(file, { force: true });
+    } catch {
+      // Still allow the explicit retry.
+    }
+  }
+
+  return {
+    error: saved && poll !== 'refresh' ? cachedError(saved) : undefined,
+    failure(error: unknown) {
+      if (!(error instanceof HttpError) || error.status !== 403) return;
+      try {
+        const body = JSON.parse(error.responseText);
+        if (
+          body?.code === 'USER_TOKEN_NO_WORKSPACE_ACCESS' &&
+          typeof body.message === 'string' &&
+          body.message.trim()
+        ) {
+          return denied(body.message, saved?.notified || read()?.notified);
+        }
+      } catch {
+        // Other 403s keep their usual error handling.
+      }
+    },
+  };
+}

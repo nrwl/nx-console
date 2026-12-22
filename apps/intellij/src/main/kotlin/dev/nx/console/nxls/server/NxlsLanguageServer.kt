@@ -155,7 +155,7 @@ interface NxlsLanguageServer : LanguageServer {
 
     @JsonRequest("nx/recentCIPEData")
     fun recentCIPEData(
-        request: NxEmptyRequest = NxEmptyRequest()
+        request: Map<String, String> = emptyMap()
     ): CompletableFuture<CIPEDataResponse> {
         throw UnsupportedOperationException()
     }
