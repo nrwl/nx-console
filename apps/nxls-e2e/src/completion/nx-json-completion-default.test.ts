@@ -25,6 +25,14 @@ import { CompletionList } from 'vscode-languageserver';
 let nxlsWrapper: NxlsWrapper;
 const workspaceName = uniq('workspace');
 
+const nxSchemaPath = join(
+  e2eCwd,
+  workspaceName,
+  'node_modules',
+  'nx',
+  'schemas',
+  'nx-schema.json',
+);
 const nxJsonPath = join(e2eCwd, workspaceName, 'nx.json');
 
 describe('nx.json completion - default', () => {
@@ -119,42 +127,15 @@ describe('nx.json completion - default', () => {
       },
     });
 
+    const schema = JSON.parse(readFileSync(nxSchemaPath, 'utf-8'));
+    const expectedKeys = new Set(Object.keys(schema.properties));
+    expectedKeys.add('targetDependencyConfig');
+
     expect(
       (autocompleteResponse.result as CompletionList).items
         .map((item) => item.label)
         .sort(),
-    ).toMatchInlineSnapshot(`
-      Array [
-        "affected",
-        "analytics",
-        "cacheDirectory",
-        "cli",
-        "conformance",
-        "defaultBase",
-        "defaultProject",
-        "extends",
-        "generators",
-        "implicitDependencies",
-        "migrate",
-        "namedInputs",
-        "neverConnectToCloud",
-        "nxCloudAccessToken",
-        "nxCloudEncryptionKey",
-        "nxCloudUrl",
-        "owners",
-        "parallel",
-        "plugins",
-        "release",
-        "sync",
-        "targetDefaults",
-        "targetDependencyConfig",
-        "tasksRunnerOptions",
-        "tui",
-        "useDaemonProcess",
-        "useInferencePlugins",
-        "workspaceLayout",
-      ]
-    `);
+    ).toEqual([...expectedKeys].sort());
   });
 
   it('should not contain outdated root keys', async () => {
@@ -209,16 +190,7 @@ describe('nx.json completion - default', () => {
   });
 
   it('should not error when nx-schema.json is missing', async () => {
-    rmSync(
-      join(
-        e2eCwd,
-        workspaceName,
-        'node_modules',
-        'nx',
-        'schemas',
-        'nx-schema.json',
-      ),
-    );
+    rmSync(nxSchemaPath);
 
     await nxlsWrapper.triggerAndWaitForRefresh();
 

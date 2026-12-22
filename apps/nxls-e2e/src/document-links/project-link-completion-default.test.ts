@@ -91,7 +91,9 @@ describe('document link completion - project links', () => {
 
       const projectLink = (linkResponse.result as any[])[0]?.target;
       expect(projectLink).toBeDefined();
-      expect(decodeURI(projectLink)).toContain(projectJsonPath);
+      expect(URI.parse(projectLink).fsPath).toBe(
+        URI.file(projectJsonPath).fsPath,
+      );
       expect(projectLink).toMatch(/#1$/);
     });
 
@@ -129,7 +131,9 @@ describe('document link completion - project links', () => {
 
       const projectLink = (linkResponse.result as any[])[0]?.target;
       expect(projectLink).toBeDefined();
-      expect(decodeURI(projectLink)).toContain(projectJsonPath);
+      expect(URI.parse(projectLink).fsPath).toBe(
+        URI.file(projectJsonPath).fsPath,
+      );
       expect(projectLink).toMatch(/#1$/);
     });
 
