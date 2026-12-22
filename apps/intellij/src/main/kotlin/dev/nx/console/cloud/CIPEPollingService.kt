@@ -1,6 +1,5 @@
 package dev.nx.console.cloud
 
-import com.intellij.notification.NotificationType
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
@@ -156,7 +155,7 @@ class CIPEPollingService(private val project: Project, private val cs: Coroutine
             newData
                 ?.error
                 ?.takeIf { it.notify }
-                ?.let { Notifier.notifyAnything(project, it.message, NotificationType.WARNING) }
+                ?.let { Notifier.notifyCloudAccessDenied(project, it.message, ::forcePoll) }
 
             if (newData != null) {
                 val oldData = _currentData.value

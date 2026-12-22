@@ -791,7 +791,10 @@ const getCIInformation =
         content: [
           {
             type: 'text',
-            text: `Failed to retrieve CI information: ${cipeResult.error.message}. Please check your Nx Cloud connection and authentication.`,
+            text:
+              cipeResult.error.type === 'accessDenied'
+                ? cipeResult.error.message
+                : `Failed to retrieve CI information: ${cipeResult.error.message}. Please check your Nx Cloud connection and authentication.`,
           },
         ],
         isError: true,

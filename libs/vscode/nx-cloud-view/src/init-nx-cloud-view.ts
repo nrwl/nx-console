@@ -69,7 +69,18 @@ export function initNxCloudView(context: ExtensionContext) {
         },
         setErrorContext: ({ context }) => {
           if (context.cipeError?.notify) {
-            window.showWarningMessage(context.cipeError.message);
+            window
+              .showWarningMessage(
+                context.cipeError.message,
+                'Sign in',
+                'Check again',
+              )
+              .then((action) => {
+                if (action === 'Sign in')
+                  commands.executeCommand('nxCloud.login');
+                if (action === 'Check again')
+                  actor.system.get('polling').send({ type: 'FORCE_POLL' });
+              });
           }
           setCIPEErrorContext(context.cipeError?.type);
         },

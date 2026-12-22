@@ -10,6 +10,16 @@ const memoryOnly = new Map<string, Refusal>();
 const hash = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 
+function accessMessage(message: unknown) {
+  const reason =
+    typeof message === 'string' ? message.split('\n')[1]?.trim() : undefined;
+  const advice =
+    reason === 'This workspace requires access to its repository.'
+      ? 'This workspace requires repository access. Ask the repository owner for access.'
+      : reason || 'Ask an organization admin for access.';
+  return `Your Nx Cloud account doesn't have access to this workspace, so CI status is paused. ${advice} To switch accounts, run nx logout, then nx login.`;
+}
+
 // nxls and MCP can run in separate processes. Keep one refusal per checkout
 // across editor reloads, without writing credentials to disk.
 export function cipeAccess(
@@ -72,12 +82,8 @@ export function cipeAccess(
       if (!(error instanceof HttpError) || error.status !== 403) return;
       try {
         const body = JSON.parse(error.responseText);
-        if (
-          body?.code === 'USER_TOKEN_NO_WORKSPACE_ACCESS' &&
-          typeof body.message === 'string' &&
-          body.message.trim()
-        ) {
-          return denied(body.message, saved?.notified || read()?.notified);
+        if (body?.code === 'USER_TOKEN_NO_WORKSPACE_ACCESS') {
+          return denied(accessMessage(body.message), read()?.notified);
         }
       } catch {
         // Other 403s keep their usual error handling.

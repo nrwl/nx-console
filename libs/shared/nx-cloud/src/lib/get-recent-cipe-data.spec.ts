@@ -67,11 +67,15 @@ describe('getRecentCIPEData', () => {
 
 describe('workspace access refusals', () => {
   const logger = { log: jest.fn() };
-  const message = 'Ask an organization admin for access.';
+  const prefix =
+    "Your Nx Cloud account doesn't have access to this workspace, so CI status is paused.";
+  const suffix = 'To switch accounts, run nx logout, then nx login.';
+  const advice = 'Ask an organization admin for access.';
+  const message = `${prefix} ${advice} ${suffix}`;
   const body = JSON.stringify({
     error: 'Forbidden',
     code: 'USER_TOKEN_NO_WORKSPACE_ACCESS',
-    message,
+    message: `Token refused.\n${advice}`,
   });
   const refusal = new HttpError(403, body, {});
   const poll = (workspace = '/denied') =>
@@ -97,7 +101,45 @@ describe('workspace access refusals', () => {
     rmSync(home, { recursive: true, force: true });
   });
 
-  it('warns once and skips both requests even after another denied refresh', async () => {
+  it.each([
+    [advice, advice],
+    [
+      'This workspace requires access to its repository.',
+      'This workspace requires repository access. Ask the repository owner for access.',
+    ],
+    [
+      "Your organization doesn't accept the access you have. Ask an organization admin for suitable access.",
+      "Your organization doesn't accept the access you have. Ask an organization admin for suitable access.",
+    ],
+    ['Contact your team lead.', 'Contact your team lead.'],
+    ['', advice],
+    [undefined, advice],
+  ])(
+    'explains the refusal for reason %s in the editor and MCP',
+    async (reason, expected) => {
+      mockedNxCloudRequest.mockRejectedValue(
+        new HttpError(
+          403,
+          JSON.stringify({
+            code: 'USER_TOKEN_NO_WORKSPACE_ACCESS',
+            message:
+              reason === undefined
+                ? undefined
+                : `Different introduction.\r\n${reason}`,
+          }),
+          {},
+        ),
+      );
+      const text = `${prefix} ${expected} ${suffix}`;
+      expect((await poll()).error).toMatchObject({
+        message: text,
+        notify: true,
+      });
+      expect(await output()).toEqual({ error: text });
+    },
+  );
+
+  it('gives feedback on Check again while automatic polls stay quiet', async () => {
     expect((await poll()).error).toEqual({
       type: 'accessDenied',
       message,
@@ -106,8 +148,8 @@ describe('workspace access refusals', () => {
     expect((await poll()).error?.notify).toBe(false);
     expect(await output()).toEqual({ error: message });
     expect(mockedNxCloudRequest).toHaveBeenCalledTimes(1);
-    expect((await refresh()).error?.notify).toBe(false);
-    await poll();
+    expect((await refresh()).error).toMatchObject({ message, notify: true });
+    expect((await poll()).error?.notify).toBe(false);
     expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
     expect((await poll('/other')).error?.notify).toBe(true);
     expect(mockedNxCloudRequest).toHaveBeenCalledTimes(3);

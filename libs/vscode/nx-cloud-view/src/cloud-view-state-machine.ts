@@ -213,6 +213,7 @@ export const machine = setup({
   },
   guards: {
     shouldShowRecentCIPEs: or([
+      ({ context }) => context.cipeError?.type === 'accessDenied',
       'hasRecentCIPEs',
       and(['hasOnboardingInfo', 'isOnboardingComplete']),
     ]),

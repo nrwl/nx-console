@@ -13,6 +13,7 @@ import com.intellij.ui.components.JBLoadingPanel
 import com.intellij.util.ui.UIUtil
 import dev.nx.console.cloud.CIPEPollingService
 import dev.nx.console.models.CIPEDataResponse
+import dev.nx.console.models.CIPEInfoErrorType
 import dev.nx.console.models.NxWorkspace
 import dev.nx.console.nx_toolwindow.cloud_tree.CIPETree
 import dev.nx.console.nx_toolwindow.cloud_tree.CIPETreeStructure
@@ -71,20 +72,26 @@ class NxToolWindowPanel(private val project: Project) :
     private val notConnectedToNxCloudPanel: JPanel =
         nxToolMainComponents.createNotConnectedToNxCloudPanel()
 
-    private val cipeDataListener: (CIPEDataResponse?) -> Unit = { cipeDataResponse ->
-        // I don't love that we update the tree view outside of the state machine but
-        // it's the easiest solution because everything is onEntry
-        cipeDataResponse?.info?.let {
-            if (it.isEmpty()) {
-                cloudHeaderPanel.isVisible = true
-                cipeTreeToolbar.component.isVisible = false
-            } else {
-                cipeTreeStructure.updateCIPEData(it)
-                cipeTreeToolbar.component.isVisible = true
-                cloudHeaderPanel.isVisible = false
+    private fun updateCipeView(data: CIPEDataResponse?) {
+        val refusal = data?.error?.takeIf { it.type == CIPEInfoErrorType.accessDenied }
+        val showHeader = refusal == null && data?.info.isNullOrEmpty()
+        cloudHeaderPanel.isVisible = showHeader
+        cipeTreeToolbar.component.isVisible = !showHeader
+        if (refusal != null) {
+            cipeTreeComponent.setViewportView(
+                JTextArea(refusal.message).apply {
+                    lineWrap = true
+                    wrapStyleWord = true
+                    isEditable = false
+                    isOpaque = false
+                }
+            )
+        } else {
+            if (cipeTreeComponent.viewport.view !== cipeTree) {
+                cipeTreeComponent.setViewportView(cipeTree)
             }
+            data?.info?.takeIf { it.isNotEmpty() }?.let { cipeTreeStructure.updateCIPEData(it) }
         }
-        loadToolwindowContent()
     }
 
     private val progressBar =
@@ -141,7 +148,16 @@ class NxToolWindowPanel(private val project: Project) :
         // Subscribe to CIPE data changes
         scope.launch {
             CIPEPollingService.getInstance(project).currentData.collect { cipeData ->
-                cipeDataListener(cipeData)
+                withContext(Dispatchers.EDT) {
+                    if (
+                        cipeData?.info != null ||
+                            cipeData?.error?.type == CIPEInfoErrorType.accessDenied ||
+                            cipeTreeComponent.viewport.view !== cipeTree
+                    ) {
+                        updateCipeView(cipeData)
+                    }
+                }
+                loadToolwindowContent()
             }
         }
 
@@ -274,17 +290,9 @@ class NxToolWindowPanel(private val project: Project) :
                                 notConnectedToNxCloudPanel.isVisible = false
                                 contentSplitter.secondComponent = connectedToNxCloudPanel
 
-                                val cipeInfoList =
-                                    CIPEPollingService.getInstance(project).currentData.value?.info
-                                        ?: emptyList()
-                                if (cipeInfoList.isEmpty()) {
-                                    cloudHeaderPanel.isVisible = true
-                                    cipeTreeToolbar.component.isVisible = false
-                                } else {
-                                    cipeTreeStructure.updateCIPEData(cipeInfoList)
-                                    cloudHeaderPanel.isVisible = false
-                                    cipeTreeToolbar.component.isVisible = true
-                                }
+                                updateCipeView(
+                                    CIPEPollingService.getInstance(project).currentData.value
+                                )
                             }
                         }
                         showNotConnectedToNxCloudPanel {
