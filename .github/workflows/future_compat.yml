@@ -52,4 +52,4 @@ jobs:
         run: |
           version=$(npm view create-nx-workspace@canary version)
           echo "NXLS_E2E_DEFAULT_VERSION=$version" >> "$GITHUB_ENV"
-      - run: npx nx run nxls-e2e:e2e-ci --parallel=1
+      - run: corepack yarn nx run nxls-e2e:e2e-ci --parallel=1
