@@ -32,27 +32,19 @@ describe('generator local plugin', () => {
 
     console.log('creating local plugin');
 
-    // Pin to the workspace's nx version; unversioned pulls @nx/plugin@latest,
-    // whose @nx/devkit peer-requires a newer nx than defaultVersion (npm ERESOLVE).
-    execSync(`npm install -D @nx/plugin@${defaultVersion} --force`, {
+    // Generator installs need the same peer resolution as create-nx-workspace for prerelease Nx versions.
+    const options = {
       cwd: workspacePath,
-      stdio: 'pipe',
-    });
-
-    // Create a local plugin using nx generator (it comes with a default generator)
-    execSync(`npx nx g @nx/plugin:plugin ${pluginName} --no-interactive`, {
-      cwd: workspacePath,
-      stdio: 'pipe',
-    });
-
-    // create a new generator
-    // libs/nx-plugin/src/generator
+      env: { ...process.env, npm_config_legacy_peer_deps: 'true' },
+    };
+    execSync(`npm install -D @nx/plugin@${defaultVersion}`, options);
+    execSync(
+      `npx nx g @nx/plugin:plugin ${pluginName} --no-interactive`,
+      options,
+    );
     execSync(
       `npx nx g @nx/plugin:generator --path ${pluginName}/src/generator/generator.ts --no-interactive`,
-      {
-        cwd: workspacePath,
-        stdio: 'pipe',
-      },
+      options,
     );
 
     // Start the language server
