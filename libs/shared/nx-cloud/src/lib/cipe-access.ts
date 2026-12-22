@@ -3,9 +3,17 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { getNxCloudConfigMtime } from './nx-cloud-config-ini';
+import {
+  getNxCloudConfigIni,
+  getNxCloudConfigMtime,
+} from './nx-cloud-config-ini';
 
-type Refusal = { connection: string; message: string; notified: boolean };
+type Refusal = {
+  connection: string;
+  revision?: number;
+  message: string;
+  notified: boolean;
+};
 
 const memoryOnly = new Map<string, Refusal>();
 const hash = (value: string) =>
@@ -18,7 +26,7 @@ function accessMessage(message: unknown) {
     reason === 'This workspace requires access to its repository.'
       ? 'This workspace requires repository access. Ask the repository owner for access.'
       : reason || 'Ask an organization admin for access.';
-  return `Your Nx Cloud account doesn't have access to this workspace, so CI status is paused. ${advice} To switch accounts, run nx logout, then nx login.`;
+  return `Your Nx Cloud account doesn't have access to this workspace, so CI status is paused. ${advice} To switch accounts, run npx nx-cloud logout, then npx nx-cloud login.`;
 }
 
 // nxls and MCP can run in separate processes. Keep one refusal per checkout
@@ -31,11 +39,13 @@ export function cipeAccess(
 ) {
   const directory = join(homedir(), '.nx', 'nx-console', 'cipe-access');
   const file = join(directory, hash(workspace));
-  // The CLI writes nxcloud.ini on login. Track the file revision without
-  // persisting any value derived from the user's credentials.
-  const connection = hash(
-    JSON.stringify([url, workspaceId, getNxCloudConfigMtime()]),
-  );
+  const section = getNxCloudConfigIni()?.[url.replace(/\/+$/, '')];
+  const oauth = !!section?.oauthAccessToken;
+  // The CLI preserves the account ID across rotations of both OAuth tokens.
+  // Older logins without an ID can only be rechecked silently on file changes.
+  const account = oauth ? section.oauthAnalyticsId : undefined;
+  const revision = account ? undefined : getNxCloudConfigMtime();
+  const connection = hash(JSON.stringify([url, workspaceId, oauth, account]));
 
   function read(): Refusal | undefined {
     try {
@@ -52,7 +62,12 @@ export function cipeAccess(
 
   function denied(message: string, notified = false) {
     const notify = !!poll && !notified;
-    const refusal = { connection, message, notified: notified || notify };
+    const refusal = {
+      connection,
+      revision,
+      message,
+      notified: notified || notify,
+    };
     try {
       mkdirSync(directory, { recursive: true, mode: 0o700 });
       writeFileSync(file, JSON.stringify(refusal), { mode: 0o600 });
@@ -72,7 +87,10 @@ export function cipeAccess(
   }
 
   const saved = read();
-  if (saved && poll === 'refresh') {
+  const retry = poll === 'refresh' || saved?.revision !== revision;
+  const silentRetry =
+    oauth && !account && poll !== 'refresh' && saved?.notified;
+  if (saved && retry) {
     memoryOnly.delete(file);
     try {
       rmSync(file, { force: true });
@@ -82,13 +100,16 @@ export function cipeAccess(
   }
 
   return {
-    error: saved && poll !== 'refresh' ? cachedError(saved) : undefined,
+    error: saved && !retry ? cachedError(saved) : undefined,
     failure(error: unknown) {
       if (!(error instanceof HttpError) || error.status !== 403) return;
       try {
         const body = JSON.parse(error.responseText);
         if (body?.code === 'USER_TOKEN_NO_WORKSPACE_ACCESS') {
-          return denied(accessMessage(body.message), read()?.notified);
+          return denied(
+            accessMessage(body.message),
+            silentRetry || read()?.notified,
+          );
         }
       } catch {
         // Other 403s keep their usual error handling.

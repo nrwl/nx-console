@@ -4,7 +4,7 @@ import { extract } from 'tar-stream';
 import * as zlib from 'zlib';
 
 import { cipeAccess } from './cipe-access';
-import { getNxCloudUrl } from './cloud-ids';
+import { getNxCloudId, getNxCloudUrl } from './cloud-ids';
 import { isNxCloudUsed } from './is-nx-cloud-used';
 import { Logger } from '@nx-console/shared-utils';
 import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
@@ -25,13 +25,17 @@ export async function getNxCloudTerminalOutput(
   const nxCloudUrl = await getNxCloudUrl(workspacePath);
   const url = `${nxCloudUrl}/nx-cloud/nx-console/ci-pipeline-executions/terminal-outputs`;
 
+  const access = cipeAccess(
+    workspacePath,
+    nxCloudUrl,
+    await getNxCloudId(workspacePath),
+  );
+  if (access.error) return { error: access.error.message };
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(await nxCloudAuthHeaders(workspacePath, logger)),
   };
-
-  const access = cipeAccess(workspacePath, nxCloudUrl, headers['Nx-Cloud-Id']);
-  if (access.error) return { error: access.error.message };
 
   const taskId = request.taskId.trim();
   const runId = request.runId.trim();

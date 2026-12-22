@@ -4,7 +4,7 @@ import { isNxCloudUsed } from './is-nx-cloud-used';
 
 import { Logger, HttpError } from '@nx-console/shared-utils';
 import { cipeAccess } from './cipe-access';
-import { getNxCloudUrl } from './cloud-ids';
+import { getNxCloudId, getNxCloudUrl } from './cloud-ids';
 import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
 import { nxCloudRequest } from './nx-cloud-request';
 
@@ -47,15 +47,10 @@ export async function getRecentCIPEData(
   const nxCloudUrl = await getNxCloudUrl(workspacePath);
   const url = `${nxCloudUrl}/nx-cloud/nx-console/ci-pipeline-executions`;
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(await nxCloudAuthHeaders(workspacePath, logger)),
-  };
-
   const access = cipeAccess(
     workspacePath,
     nxCloudUrl,
-    headers['Nx-Cloud-Id'],
+    await getNxCloudId(workspacePath),
     options?.poll,
   );
   if (access.error) return { error: access.error };
@@ -87,6 +82,11 @@ export async function getRecentCIPEData(
   const data = JSON.stringify({
     branches: branchNames,
   });
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(await nxCloudAuthHeaders(workspacePath, logger)),
+  };
+
   logger.log(`Making recent CIPE request`);
   try {
     const response = await nxCloudRequest('RECENT_CIPES', {

@@ -9,7 +9,10 @@ import {
   onWorkspaceRefreshed,
   showRefreshLoadingAtLocation,
 } from '@nx-console/vscode-lsp-client';
-import { getCloudOnboardingInfo } from '@nx-console/vscode-nx-workspace';
+import {
+  getCloudOnboardingInfo,
+  getNxCloudStatus,
+} from '@nx-console/vscode-nx-workspace';
 import {
   getNxlsOutputChannel,
   showOutputChannel,
@@ -72,12 +75,11 @@ export function initNxCloudView(context: ExtensionContext) {
             window
               .showWarningMessage(
                 context.cipeError.message,
-                'Sign in',
+                'Switch account',
                 'Check again',
               )
               .then((action) => {
-                if (action === 'Sign in')
-                  commands.executeCommand('nxCloud.login');
+                if (action === 'Switch account') runLogin(true);
                 if (action === 'Check again')
                   actor.system.get('polling').send({ type: 'FORCE_POLL' });
               });
@@ -94,6 +96,61 @@ export function initNxCloudView(context: ExtensionContext) {
   CloudOnboardingViewProvider.create(context, actor);
   CloudRecentCIPEProvider.create(context, actor);
   NxCloudFixWebview.create(context, actor);
+
+  async function runLogin(switchAccount: boolean) {
+    const workspacePath = getWorkspacePath();
+
+    const pkgManagerCommands = await getPackageManagerCommand(workspacePath);
+    const { prefix, env: dlxEnv } = buildSafeDlxCommand(pkgManagerCommands.dlx);
+
+    let command = `${prefix} nx-cloud login`;
+    if (switchAccount) {
+      const status = await getNxCloudStatus();
+      const url = status?.nxCloudUrl;
+      // Never fall back to an unscoped logout. This URL comes from workspace configuration.
+      if (
+        !status?.isConnected ||
+        !url ||
+        !/^https?:\/\/[a-zA-Z0-9._:/~[\]-]+$/.test(url) ||
+        !URL.canParse(url)
+      ) {
+        window.showErrorMessage(
+          'Cannot switch accounts without a valid Nx Cloud URL for this workspace.',
+        );
+        return;
+      }
+      command = `${prefix} nx-cloud logout "${url}" && ${command} "${url}"`;
+    }
+    const task = new Task(
+      { type: 'nx' },
+      TaskScope.Workspace,
+      command,
+      'nx',
+      new ShellExecution(command, {
+        ...(switchAccount
+          ? process.platform === 'win32'
+            ? { executable: 'cmd.exe', shellArgs: ['/d', '/c'] }
+            : { executable: '/bin/sh', shellArgs: ['-c'] }
+          : {}),
+        cwd: workspacePath,
+        env: {
+          ...process.env,
+          ...dlxEnv,
+          NX_CONSOLE: 'true',
+        },
+      }),
+    );
+    task.presentationOptions.focus = true;
+
+    tasks.executeTask(task);
+
+    const subscription = tasks.onDidEndTaskProcess((e: TaskProcessEndEvent) => {
+      if (e.execution.task.name === command) {
+        actor.system.get('polling').send({ type: 'FORCE_POLL' });
+        subscription.dispose();
+      }
+    });
+  }
 
   async function updateOnboarding(force = false) {
     const onboardingInfo = await getCloudOnboardingInfo(force);
@@ -149,42 +206,7 @@ export function initNxCloudView(context: ExtensionContext) {
       },
     ),
     commands.registerCommand('nxCloud.refresh', throttledRefresh),
-    commands.registerCommand('nxCloud.login', async () => {
-      const workspacePath = getWorkspacePath();
-
-      const pkgManagerCommands = await getPackageManagerCommand(workspacePath);
-      const { prefix, env: dlxEnv } = buildSafeDlxCommand(
-        pkgManagerCommands.dlx,
-      );
-
-      const command = `${prefix} nx-cloud login`;
-      const task = new Task(
-        { type: 'nx' },
-        TaskScope.Workspace,
-        command,
-        'nx',
-        new ShellExecution(command, {
-          cwd: workspacePath,
-          env: {
-            ...process.env,
-            ...dlxEnv,
-            NX_CONSOLE: 'true',
-          },
-        }),
-      );
-      task.presentationOptions.focus = true;
-
-      tasks.executeTask(task);
-
-      const subscription = tasks.onDidEndTaskProcess(
-        (e: TaskProcessEndEvent) => {
-          if (e.execution.task.name === command) {
-            actor.system.get('polling').send({ type: 'FORCE_POLL' });
-            subscription.dispose();
-          }
-        },
-      );
-    }),
+    commands.registerCommand('nxCloud.login', () => runLogin(false)),
     commands.registerCommand('nxCloud.viewRecentError', () => {
       const error = actor.getSnapshot().context.cipeError?.message;
       if (error) {

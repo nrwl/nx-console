@@ -1,7 +1,9 @@
+import { stringify } from 'ini';
 import { HttpError } from '@nx-console/shared-utils';
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import os, { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { getNxCloudId } from './cloud-ids';
 import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
 import { getNxCloudTerminalOutput } from './get-nx-cloud-terminal-output';
 import { execSync } from 'child_process';
@@ -13,6 +15,7 @@ jest.mock('./is-nx-cloud-used', () => ({
   isNxCloudUsed: jest.fn().mockResolvedValue(true),
 }));
 jest.mock('./cloud-ids', () => ({
+  getNxCloudId: jest.fn(),
   getNxCloudUrl: jest.fn().mockResolvedValue('https://cloud.nx.app'),
 }));
 jest.mock('./nx-cloud-auth-headers', () => ({
@@ -69,7 +72,8 @@ describe('workspace access refusals', () => {
   const logger = { log: jest.fn() };
   const prefix =
     "Your Nx Cloud account doesn't have access to this workspace, so CI status is paused.";
-  const suffix = 'To switch accounts, run nx logout, then nx login.';
+  const suffix =
+    'To switch accounts, run npx nx-cloud logout, then npx nx-cloud login.';
   const advice = 'Ask an organization admin for access.';
   const message = `${prefix} ${advice} ${suffix}`;
   const body = JSON.stringify({
@@ -162,21 +166,81 @@ describe('workspace access refusals', () => {
     expect(mockedNxCloudRequest).toHaveBeenCalledTimes(1);
   });
 
+  function writeLogin(login: Record<string, string>, time: number) {
+    const config = join(home, '.nxcloud.ini');
+    writeFileSync(config, stringify({ 'https://cloud.nx.app': login }));
+    utimesSync(config, time, time);
+  }
+
+  function oauthLogin(
+    time: number,
+    oauthAnalyticsId = 'aaaaaaaaaaaaaaaaaaaaaaaa',
+  ) {
+    writeLogin(
+      {
+        oauthAccessToken: 'access-' + time,
+        oauthRefreshToken: 'refresh-' + time,
+        oauthTokenType: 'Bearer',
+        oauthAccessTokenExpiresAt: new Date((time + 900) * 1000).toISOString(),
+        oauthAnalyticsId,
+      },
+      time,
+    );
+  }
+
+  it('stays paused when another CLI command rotates both OAuth tokens', async () => {
+    oauthLogin(100);
+    expect((await poll()).error?.notify).toBe(true);
+    jest.mocked(nxCloudAuthHeaders).mockClear();
+    oauthLogin(1000);
+    expect((await poll()).error?.notify).toBe(false);
+    await output();
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(1);
+    expect(nxCloudAuthHeaders).not.toHaveBeenCalled();
+  });
+
+  it('silently rechecks a rotated OAuth login without an account ID', async () => {
+    oauthLogin(100, '');
+    expect((await poll()).error?.notify).toBe(true);
+    oauthLogin(1000, '');
+    expect((await poll()).error?.notify).toBe(false);
+    expect((await poll()).error?.notify).toBe(false);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it('warns again when a different OAuth account is refused', async () => {
+    oauthLogin(100);
+    await poll();
+    oauthLogin(200, 'bbbbbbbbbbbbbbbbbbbbbbbb');
+    expect((await poll()).error?.notify).toBe(true);
+    expect((await poll()).error?.notify).toBe(false);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it('resumes when a different OAuth account has access', async () => {
+    oauthLogin(100);
+    await poll('/new-login');
+    oauthLogin(200, 'bbbbbbbbbbbbbbbbbbbbbbbb');
+    mockedNxCloudRequest.mockResolvedValueOnce({
+      status: 200,
+      headers: {},
+      responseText: '{"ciPipelineExecutions":[]}',
+    });
+    expect((await poll('/new-login')).info).toEqual([]);
+    expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
+  });
+
   it('retries when the checkout connects to a different workspace', async () => {
     await poll();
-    jest
-      .mocked(nxCloudAuthHeaders)
-      .mockResolvedValue({ 'Nx-Cloud-Id': 'new-id' });
+    jest.mocked(getNxCloudId).mockResolvedValueOnce('new-id');
     expect((await poll()).error?.notify).toBe(true);
     expect(mockedNxCloudRequest).toHaveBeenCalledTimes(2);
   });
 
   it('resumes polling with new credentials and lets refresh retry unchanged credentials', async () => {
-    const config = join(home, '.nxcloud.ini');
-    writeFileSync(config, '[https://cloud.nx.app]');
-    utimesSync(config, 100, 100);
+    writeLogin({ personalAccessToken: 'first' }, 100);
     await poll();
-    utimesSync(config, 200, 200);
+    writeLogin({ personalAccessToken: 'second' }, 200);
     expect((await poll()).error?.notify).toBe(true);
     mockedNxCloudRequest.mockResolvedValueOnce({
       status: 200,
