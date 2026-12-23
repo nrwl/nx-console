@@ -10,6 +10,8 @@ import {
 
 type Refusal = {
   connection: string;
+  oauth: boolean;
+  accountId?: string;
   revision?: number;
   message: string;
   notified: boolean;
@@ -43,15 +45,23 @@ export function cipeAccess(
   const oauth = !!section?.oauthAccessToken;
   // The CLI preserves the account ID across rotations of both OAuth tokens.
   // Older logins without an ID can only be rechecked silently on file changes.
-  const account = oauth ? section.oauthAnalyticsId : undefined;
-  const revision = account ? undefined : getNxCloudConfigMtime();
-  const connection = hash(JSON.stringify([url, workspaceId, oauth, account]));
+  const accountId =
+    oauth && typeof section.oauthAnalyticsId === 'string'
+      ? section.oauthAnalyticsId
+      : undefined;
+  const revision = accountId ? undefined : getNxCloudConfigMtime();
+  const connection = hash(JSON.stringify([url, workspaceId]));
 
   function read(): Refusal | undefined {
     try {
       const value =
         memoryOnly.get(file) ?? JSON.parse(readFileSync(file, 'utf8'));
-      if (value?.connection === connection && typeof value.message === 'string')
+      if (
+        value?.connection === connection &&
+        value.oauth === oauth &&
+        value.accountId === accountId &&
+        typeof value.message === 'string'
+      )
         return value;
       rmSync(file, { force: true });
       memoryOnly.delete(file);
@@ -64,6 +74,8 @@ export function cipeAccess(
     const notify = !!poll && !notified;
     const refusal = {
       connection,
+      oauth,
+      accountId,
       revision,
       message,
       notified: notified || notify,
@@ -89,7 +101,7 @@ export function cipeAccess(
   const saved = read();
   const retry = poll === 'refresh' || saved?.revision !== revision;
   const silentRetry =
-    oauth && !account && poll !== 'refresh' && saved?.notified;
+    oauth && !accountId && poll !== 'refresh' && saved?.notified;
   if (saved && retry) {
     memoryOnly.delete(file);
     try {
