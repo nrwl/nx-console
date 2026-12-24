@@ -3,7 +3,8 @@ import { execSync } from 'child_process';
 import { isNxCloudUsed } from './is-nx-cloud-used';
 
 import { Logger, HttpError } from '@nx-console/shared-utils';
-import { getNxCloudUrl } from './cloud-ids';
+import { cipeAccess } from './cipe-access';
+import { getNxCloudId, getNxCloudUrl } from './cloud-ids';
 import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
 import { nxCloudRequest } from './nx-cloud-request';
 
@@ -21,7 +22,11 @@ let cachedResult: {
 export async function getRecentCIPEData(
   workspacePath: string,
   logger: Logger,
-  options?: { branch?: string; includeRecentBranches?: boolean },
+  options?: {
+    branch?: string;
+    includeRecentBranches?: boolean;
+    poll?: 'auto' | 'refresh';
+  },
 ): Promise<{
   info?: CIPEInfo[];
   error?: CIPEInfoError;
@@ -39,8 +44,20 @@ export async function getRecentCIPEData(
     };
   }
 
+  const nxCloudUrl = await getNxCloudUrl(workspacePath);
+  const url = `${nxCloudUrl}/nx-cloud/nx-console/ci-pipeline-executions`;
+
+  const access = cipeAccess(
+    workspacePath,
+    nxCloudUrl,
+    await getNxCloudId(workspacePath),
+    options?.poll,
+  );
+  if (access.error) return { error: access.error };
+
   // Skip cache when an explicit branch is requested to ensure we always query for it
   if (
+    options?.poll !== 'refresh' &&
     !explicitBranch &&
     cachedResult &&
     now - lastFetchTimestamp < CACHE_TTL_MS &&
@@ -65,10 +82,7 @@ export async function getRecentCIPEData(
   const data = JSON.stringify({
     branches: branchNames,
   });
-  const nxCloudUrl = await getNxCloudUrl(workspacePath);
-  const url = `${nxCloudUrl}/nx-cloud/nx-console/ci-pipeline-executions`;
-
-  const headers: any = {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(await nxCloudAuthHeaders(workspacePath, logger)),
   };
@@ -103,6 +117,9 @@ export async function getRecentCIPEData(
     );
     return result;
   } catch (e) {
+    const refusal = access.failure(e);
+    if (refusal) return { error: refusal };
+
     // HttpError with 401 status = authentication error
     if (e instanceof HttpError && e.status === 401) {
       logger.log(`Authentication error: ${e.responseText}`);

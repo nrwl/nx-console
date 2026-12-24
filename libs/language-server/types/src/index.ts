@@ -199,7 +199,7 @@ export const NxPDVDataRequest: RequestType<
 > = new RequestType('nx/pdvData');
 
 export const NxRecentCIPEDataRequest: RequestType<
-  { branch?: string } | undefined,
+  { branch?: string; poll?: 'auto' | 'refresh' } | undefined,
   { info?: CIPEInfo[]; error?: CIPEInfoError; workspaceUrl?: string },
   unknown
 > = new RequestType('nx/recentCIPEData');

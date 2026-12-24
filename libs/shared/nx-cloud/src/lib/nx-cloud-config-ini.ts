@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, statSync } from 'fs';
 import { parse } from 'ini';
 import { join } from 'path';
 import os from 'node:os';
@@ -13,6 +13,16 @@ export function getNxCloudConfigIni(): any | undefined {
     } catch (e) {
       return;
     }
+  }
+}
+
+export function getNxCloudConfigMtime(): number | undefined {
+  const file = findExistingNxCloudConfigFile();
+  if (!file) return;
+  try {
+    return statSync(file).mtimeMs;
+  } catch {
+    return;
   }
 }
 

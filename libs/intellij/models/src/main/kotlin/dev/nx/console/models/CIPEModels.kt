@@ -41,10 +41,15 @@ data class CIPERun(
     val runUrl: String,
 )
 
-data class CIPEInfoError(val message: String, val type: CIPEInfoErrorType)
+data class CIPEInfoError(
+    val message: String,
+    val type: CIPEInfoErrorType,
+    val notify: Boolean = false,
+)
 
 enum class CIPEInfoErrorType {
     authentication,
+    accessDenied,
     network,
     other,
 }

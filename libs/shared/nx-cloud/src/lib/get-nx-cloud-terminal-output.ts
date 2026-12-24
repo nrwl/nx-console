@@ -3,7 +3,8 @@ import { pipeline } from 'stream/promises';
 import { extract } from 'tar-stream';
 import * as zlib from 'zlib';
 
-import { getNxCloudUrl } from './cloud-ids';
+import { cipeAccess } from './cipe-access';
+import { getNxCloudId, getNxCloudUrl } from './cloud-ids';
 import { isNxCloudUsed } from './is-nx-cloud-used';
 import { Logger } from '@nx-console/shared-utils';
 import { nxCloudAuthHeaders } from './nx-cloud-auth-headers';
@@ -23,6 +24,13 @@ export async function getNxCloudTerminalOutput(
 
   const nxCloudUrl = await getNxCloudUrl(workspacePath);
   const url = `${nxCloudUrl}/nx-cloud/nx-console/ci-pipeline-executions/terminal-outputs`;
+
+  const access = cipeAccess(
+    workspacePath,
+    nxCloudUrl,
+    await getNxCloudId(workspacePath),
+  );
+  if (access.error) return { error: access.error.message };
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -58,6 +66,8 @@ export async function getNxCloudTerminalOutput(
 
     return { terminalOutput: strippedOutput };
   } catch (e: any) {
+    const refusal = access.failure(e);
+    if (refusal) return { error: refusal.message };
     logger.log(`Error fetching terminal output: ${JSON.stringify(e)}`);
     return {
       error: e.responseText ?? e.message ?? String(e),

@@ -100,6 +100,20 @@ describe('Cloud View State Machine', () => {
     expect(actor.getSnapshot().matches('onboarding')).toBe(true);
   });
 
+  it('shows the access warning in the CI view even before the first successful poll', () => {
+    actor = createActor(machine.provide(defaultImplementation));
+    actor.start();
+    actor.send({
+      type: 'UPDATE_RECENT_CIPE',
+      value: {
+        error: { type: 'accessDenied', message: 'CI status is paused.' },
+      },
+    });
+
+    expect(actor.getSnapshot().matches('recent-cipe')).toBe(true);
+    expect(setErrorContextMock).toHaveBeenCalledWith('accessDenied');
+  });
+
   it('should show recent CIPE view if onboarding is complete', () => {
     actor = createActor(machine.provide(defaultImplementation));
     actor.start();

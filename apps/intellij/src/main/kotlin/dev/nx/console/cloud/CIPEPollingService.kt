@@ -10,6 +10,7 @@ import dev.nx.console.models.CIPEExecutionStatus
 import dev.nx.console.models.CIPEInfoErrorType
 import dev.nx.console.models.NxAiFix
 import dev.nx.console.nxls.NxlsService
+import dev.nx.console.utils.Notifier
 import dev.nx.console.utils.NxConsoleLogger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,7 +135,7 @@ class CIPEPollingService(private val project: Project, private val cs: Coroutine
     /** Force an immediate poll, useful for user-triggered refreshes */
     fun forcePoll() {
         logger.log("Force polling CIPE data")
-        cs.launch { pollCIPEData() }
+        cs.launch { pollCIPEData(refresh = true) }
     }
 
     /** Add a listener for CIPE data changes */
@@ -147,10 +148,14 @@ class CIPEPollingService(private val project: Project, private val cs: Coroutine
         dataChangeListeners.remove(listener)
     }
 
-    private suspend fun pollCIPEData() {
+    private suspend fun pollCIPEData(refresh: Boolean = false) {
         try {
             val nxlsService = NxlsService.getInstance(project)
-            val newData = nxlsService.recentCIPEData()
+            val newData = nxlsService.recentCIPEData(if (refresh) "refresh" else "auto")
+            newData
+                ?.error
+                ?.takeIf { it.notify }
+                ?.let { Notifier.notifyCloudAccessDenied(project, it.message, ::forcePoll) }
 
             if (newData != null) {
                 val oldData = _currentData.value

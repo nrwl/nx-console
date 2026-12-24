@@ -95,5 +95,6 @@ export type CIPERun = {
 
 export type CIPEInfoError = {
   message: string;
-  type: 'authentication' | 'network' | 'other';
+  type: 'authentication' | 'network' | 'other' | 'accessDenied';
+  notify?: boolean;
 };

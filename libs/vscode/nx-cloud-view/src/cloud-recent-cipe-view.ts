@@ -413,7 +413,7 @@ class CIPEErrorTreeItem extends BaseRecentCIPETreeItem {
   type = 'cipeError' as const;
 
   constructor(
-    private errorType: 'network' | 'authentication' | 'other',
+    private errorType: CIPEInfoError['type'],
     private errorMessage: string,
   ) {
     super(
@@ -464,6 +464,13 @@ export class CloudRecentCIPEProvider extends AbstractTreeProvider<BaseRecentCIPE
       const updatedClaimCheckFailed =
         state.context.onboardingInfo?.isWorkspaceClaimed === undefined;
       const updatedCIPEError = state.context.cipeError;
+      const tree = CloudRecentCIPEProvider.treeView;
+      if (tree) {
+        tree.message =
+          updatedCIPEError?.type === 'accessDenied'
+            ? updatedCIPEError.message
+            : undefined;
+      }
 
       if (
         (updatedCIPEs || this.recentCIPEInfo) &&
@@ -500,7 +507,7 @@ export class CloudRecentCIPEProvider extends AbstractTreeProvider<BaseRecentCIPE
       const items: BaseRecentCIPETreeItem[] = [];
 
       // Show CIPE error if there is one
-      if (this.cipeError) {
+      if (this.cipeError && this.cipeError.type !== 'accessDenied') {
         items.push(
           new CIPEErrorTreeItem(this.cipeError.type, this.cipeError.message),
         );
@@ -579,7 +586,10 @@ export class CloudRecentCIPEProvider extends AbstractTreeProvider<BaseRecentCIPE
       window.registerFileDecorationProvider(fileDecorationProvider),
       CloudRecentCIPEProvider.treeView,
       CloudRecentCIPEProvider.treeView.onDidChangeVisibility((e) => {
-        if (e.visible) {
+        if (
+          e.visible &&
+          actor.getSnapshot().context.cipeError?.type !== 'accessDenied'
+        ) {
           commands.executeCommand('nxCloud.refresh');
         }
       }),

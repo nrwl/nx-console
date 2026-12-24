@@ -235,6 +235,14 @@ class Notifier {
                 .notify(project)
         }
 
+        fun notifyCloudAccessDenied(project: Project, message: String, checkAgain: () -> Unit) {
+            getGroup()
+                .createNotification(message, NotificationType.WARNING)
+                .setTitle("Nx Console")
+                .addAction(NotificationAction.createSimpleExpiring("Check again") { checkAgain() })
+                .notify(project)
+        }
+
         fun notifyAnything(
             project: Project,
             message: String,

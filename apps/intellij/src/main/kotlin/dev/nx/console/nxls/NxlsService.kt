@@ -242,9 +242,11 @@ class NxlsService(private val project: Project, private val cs: CoroutineScope) 
         session.ready.filterNotNull().first { session.isCurrent(it) }
     }
 
-    suspend fun recentCIPEData(): CIPEDataResponse? {
+    suspend fun recentCIPEData(poll: String? = null): CIPEDataResponse? {
         return withMessageIssueCatch("nx/recentCIPEData") {
-            requestSender.request { it.recentCIPEData() }
+            requestSender.request {
+                it.recentCIPEData(if (poll == null) emptyMap() else mapOf("poll" to poll))
+            }
         }()
     }
 
