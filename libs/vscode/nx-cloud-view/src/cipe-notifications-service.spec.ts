@@ -25,6 +25,7 @@ jest.mock('vscode', () => ({
   commands: {
     executeCommand: jest.fn(),
   },
+  EventEmitter: jest.fn(() => ({ event: jest.fn(), fire: jest.fn() })),
   StatusBarAlignment: {
     Left: 1,
     Right: 2,

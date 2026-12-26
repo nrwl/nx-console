@@ -49,6 +49,7 @@ export const WORKSPACE_CONFIG_KEYS = [
   'nxWorkspacePath',
   'nxConversionDate',
   'projectsViewCollapsibleState',
+  'pinnedCommands',
   'mcpDontAskAgain',
   'aiCheckDontAskAgain',
   'lastAiCheckNotificationTimestamp',
