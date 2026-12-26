@@ -1,4 +1,9 @@
-import { GlobalConfigurationStore } from '@nx-console/vscode-configuration';
+import {
+  getPinnedCommands,
+  GlobalConfigurationStore,
+  isPinned,
+  WorkspaceConfigurationStore,
+} from '@nx-console/vscode-configuration';
 import {
   onWorkspaceRefreshed,
   showRefreshLoadingAtLocation,
@@ -16,6 +21,12 @@ export class NxCommandsTreeProvider extends AbstractTreeProvider<NxCommandsTreeI
       this.refresh(),
     );
 
+    WorkspaceConfigurationStore.instance.onConfigurationChange((key) => {
+      if (key === 'pinnedCommands') {
+        this.refresh();
+      }
+    });
+
     onWorkspaceRefreshed(() => this.refresh());
 
     showRefreshLoadingAtLocation({ viewId: 'nxCommands' });
@@ -30,12 +41,32 @@ export class NxCommandsTreeProvider extends AbstractTreeProvider<NxCommandsTreeI
     const targets = await this.getTargets();
     const defaultCommands = await this.getDefaultCommands();
 
-    return [
+    const pinnedItems = (await this.getPinned()).map(
+      (c) => new NxCommandsTreeItem(c, this.context.extensionPath, true),
+    );
+    const items = [
       { type: 'generate' } as const,
       ...nxCommands,
       ...targets,
       ...defaultCommands,
     ].map((c) => new NxCommandsTreeItem(c, this.context.extensionPath));
+
+    return [
+      ...pinnedItems,
+      ...items.filter((item) => {
+        const command = item.getPinnableCommand();
+        return !command || !isPinned(command);
+      }),
+    ];
+  }
+
+  async getPinned(): Promise<NxCommandConfig[]> {
+    const vscodeCommands = new Set(await commands.getCommands(true));
+    return getPinnedCommands().map(({ type, name }) =>
+      type === 'target'
+        ? { type: 'target', target: name }
+        : this.toNxCommandConfig(name, vscodeCommands),
+    );
   }
 
   async getNxCommands(): Promise<NxCommandConfig[]> {
@@ -51,23 +82,28 @@ export class NxCommandsTreeProvider extends AbstractTreeProvider<NxCommandsTreeI
           command !== 'add-dev-dependency' &&
           command !== 'generate',
       )
-      .map((command) => {
-        const transformedCommand = `nx.${command.replace(':', '.')}`;
-        if (vscodeCommands.has(transformedCommand)) {
-          return {
-            command: transformedCommand,
-            type: 'vscode-command',
-            label: command,
-          };
-        }
-        return {
-          command,
-          type: 'arbitrary-command',
-          label: command,
-        };
-      });
+      .map((command) => this.toNxCommandConfig(command, vscodeCommands));
 
     return availableCommands;
+  }
+
+  private toNxCommandConfig(
+    command: string,
+    vscodeCommands: Set<string>,
+  ): NxCommandConfig {
+    const transformedCommand = `nx.${command.replace(':', '.')}`;
+    if (vscodeCommands.has(transformedCommand)) {
+      return {
+        command: transformedCommand,
+        type: 'vscode-command',
+        label: command,
+      };
+    }
+    return {
+      command,
+      type: 'arbitrary-command',
+      label: command,
+    };
   }
 
   async getTargets(): Promise<NxCommandConfig[]> {

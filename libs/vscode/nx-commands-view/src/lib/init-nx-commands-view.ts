@@ -1,8 +1,10 @@
+import { pinCommand, unpinCommand } from '@nx-console/vscode-configuration';
 import { logAndShowTaskCreationError } from '@nx-console/vscode-output-channels';
 import { CliTaskProvider } from '@nx-console/vscode-tasks';
 import { splitCommandLine } from '@nx-console/vscode-utils';
 import { commands, ExtensionContext, window } from 'vscode';
 import { NxCommandsTreeProvider } from './nx-commands-provider';
+import { NxCommandsTreeItem } from './nx-commands-tree-item';
 export const EXECUTE_ARBITRARY_COMMAND = 'nxConsole.executeArbitraryCommand';
 
 export function initNxCommandsView(context: ExtensionContext) {
@@ -20,6 +22,24 @@ export function initNxCommandsView(context: ExtensionContext) {
     commands.registerCommand(
       EXECUTE_ARBITRARY_COMMAND,
       executeArbitraryCommand,
+    ),
+    commands.registerCommand(
+      'nxConsole.pinCommand',
+      (item?: NxCommandsTreeItem) => {
+        const command = item?.getPinnableCommand();
+        if (command) {
+          pinCommand(command);
+        }
+      },
+    ),
+    commands.registerCommand(
+      'nxConsole.unpinCommand',
+      (item?: NxCommandsTreeItem) => {
+        const command = item?.getPinnableCommand();
+        if (command) {
+          unpinCommand(command);
+        }
+      },
     ),
     nxCommandsTreeView,
   );
