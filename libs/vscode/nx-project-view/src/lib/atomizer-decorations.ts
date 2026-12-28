@@ -61,7 +61,10 @@ export class AtomizerDecorationProvider implements FileDecorationProvider {
       window.registerFileDecorationProvider(new AtomizerDecorationProvider()),
       commands.registerCommand(
         'nxConsole.showAtomizerInfo',
-        async (item: NxTreeItem) => {
+        async (item?: NxTreeItem) => {
+          if (!item) {
+            return;
+          }
           const isConnectedToCloud = (await getNxCloudStatus())?.isConnected;
           const nonAtomizedTarget = (item.item as TargetViewItem)
             .nonAtomizedTarget;

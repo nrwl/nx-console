@@ -65,8 +65,16 @@ export class NxProjectTreeProvider extends AbstractTreeProvider<NxTreeItem> {
       this.refresh(),
     );
 
+    const watcher = WatcherRunningService.INSTANCE;
+    // Unknown and operational both render without a watcher warning.
+    let previousStatus = watcher.status ?? 'operational';
     context.subscriptions.push(
-      WatcherRunningService.INSTANCE.onStatusChange(() => this.refresh()),
+      watcher.onStatusChange((status) => {
+        if (status !== previousStatus) {
+          previousStatus = status;
+          this.refresh();
+        }
+      }),
     );
   }
 
