@@ -20,7 +20,7 @@ export async function checkIsNxWorkspace(
     );
     const lernaVersion = coerce(lernaPackageJson.json.version);
 
-    if (lernaVersion?.major ?? 0 >= 6) {
+    if ((lernaVersion?.major ?? 0) >= 6) {
       isNxWorkspace = true;
     } else {
       const lerna = await readJsonFile('lerna.json', workspacePath);
