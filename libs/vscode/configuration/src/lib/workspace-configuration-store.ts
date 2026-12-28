@@ -1,5 +1,5 @@
 import { Store } from '@nx-console/shared-schema';
-import { ExtensionContext, Memento } from 'vscode';
+import { EventEmitter, ExtensionContext, Memento } from 'vscode';
 import { WorkspaceConfigKeys } from './configuration-keys';
 
 let CONFIG_STORE: WorkspaceConfigurationStore;
@@ -25,10 +25,15 @@ export class WorkspaceConfigurationStore implements Store {
     return CONFIG_STORE;
   }
 
+  private readonly _onConfigurationChange =
+    new EventEmitter<WorkspaceConfigKeys>();
+  readonly onConfigurationChange = this._onConfigurationChange.event;
+
   constructor(private readonly state: Memento) {}
 
   delete(key: WorkspaceConfigKeys): void {
     this.state.update(key, undefined);
+    this._onConfigurationChange.fire(key);
   }
 
   get<T>(key: WorkspaceConfigKeys, defaultValue: T) {
@@ -38,6 +43,7 @@ export class WorkspaceConfigurationStore implements Store {
 
   set<T>(key: WorkspaceConfigKeys, value: T): void {
     this.state.update(key, value);
+    this._onConfigurationChange.fire(key);
   }
 }
 

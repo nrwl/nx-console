@@ -1,3 +1,4 @@
+import type { PinnedCommand } from '@nx-console/vscode-configuration';
 import {
   Command,
   ThemeIcon,
@@ -33,16 +34,31 @@ export class NxCommandsTreeItem extends TreeItem {
   constructor(
     readonly commandConfig: NxCommandConfig,
     readonly extensionPath: string,
+    readonly pinned = false,
   ) {
     super('', TreeItemCollapsibleState.None);
 
-    this.contextValue = commandConfig.type;
+    this.contextValue = pinned
+      ? `pinned-${commandConfig.type}`
+      : commandConfig.type;
 
     this.label = this.getLabel(commandConfig);
 
     this.command = this.getCommand(commandConfig);
 
     this.iconPath = this.getIcon(commandConfig);
+  }
+
+  getPinnableCommand(): PinnedCommand | undefined {
+    switch (this.commandConfig.type) {
+      case 'target':
+        return { type: 'target', name: this.commandConfig.target };
+      case 'vscode-command':
+      case 'arbitrary-command':
+        return { type: 'command', name: this.commandConfig.label };
+      default:
+        return undefined;
+    }
   }
 
   private getLabel(commandConfig: NxCommandConfig): string {

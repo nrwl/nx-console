@@ -1,7 +1,13 @@
 import { Option, OptionType } from '@nx-console/shared-schema';
+import {
+  getPinnedCommands,
+  isPinned,
+  pinCommand,
+  unpinCommand,
+} from '@nx-console/vscode-configuration';
 import { getNxWorkspace } from '@nx-console/vscode-nx-workspace';
 import { verifyBuilderDefinition } from '@nx-console/vscode-verify';
-import { ThemeIcon, window } from 'vscode';
+import { QuickPickItem, QuickPickItemKind, ThemeIcon, window } from 'vscode';
 import { selectFlags } from './select-flags';
 import {
   showNoProjectsMessage,
@@ -257,7 +263,58 @@ export async function selectProject(
 export async function selectTarget(
   targets: string[],
 ): Promise<string | undefined> {
-  return window.showQuickPick(targets, {
-    placeHolder: 'Target to run',
+  return new Promise((resolve) => {
+    const quickPick = window.createQuickPick();
+    quickPick.placeholder = 'Target to run';
+    quickPick.items = getTargetItems(targets);
+
+    const listeners = [
+      quickPick.onDidAccept(() => {
+        const item = quickPick.selectedItems[0];
+        if (item) {
+          resolve(item.label);
+          quickPick.hide();
+        }
+      }),
+      quickPick.onDidTriggerItemButton(({ item }) => {
+        const command = { type: 'target', name: item.label } as const;
+        if (isPinned(command)) {
+          unpinCommand(command);
+        } else {
+          pinCommand(command);
+        }
+        quickPick.items = getTargetItems(targets);
+        quickPick.activeItems = quickPick.items.filter(
+          ({ label, buttons }) => buttons && label === item.label,
+        );
+      }),
+      quickPick.onDidHide(() => {
+        resolve(undefined);
+        listeners.forEach((listener) => listener.dispose());
+        quickPick.dispose();
+      }),
+    ];
+    quickPick.show();
   });
+}
+
+function getTargetItems(targets: string[]): QuickPickItem[] {
+  const pinButton = { iconPath: new ThemeIcon('pin'), tooltip: 'Pin to Top' };
+  const unpinButton = { iconPath: new ThemeIcon('pinned'), tooltip: 'Unpin' };
+
+  const pinned = getPinnedCommands()
+    .filter(({ type, name }) => type === 'target' && targets.includes(name))
+    .map(({ name }) => name);
+  const others = targets.filter((target) => !pinned.includes(target));
+
+  const otherItems = others.map((label) => ({ label, buttons: [pinButton] }));
+  if (!pinned.length) {
+    return otherItems;
+  }
+  return [
+    { label: 'pinned', kind: QuickPickItemKind.Separator },
+    ...pinned.map((label) => ({ label, buttons: [unpinButton] })),
+    { label: 'targets', kind: QuickPickItemKind.Separator },
+    ...otherItems,
+  ];
 }

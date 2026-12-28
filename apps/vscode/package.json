@@ -192,6 +192,16 @@
           "group": "inline@1"
         },
         {
+          "command": "nxConsole.pinCommand",
+          "when": "view == nxCommands && (viewItem == target || viewItem == vscode-command || viewItem == arbitrary-command)",
+          "group": "inline@1"
+        },
+        {
+          "command": "nxConsole.unpinCommand",
+          "when": "view == nxCommands && viewItem =~ /^pinned-/",
+          "group": "inline@1"
+        },
+        {
           "command": "nxCloud.showCIPEInApp",
           "when": "view == nxCloudRecentCIPE && viewItem =~ /^cipe/",
           "group": "inline@1"
@@ -262,6 +272,14 @@
         },
         {
           "command": "nxConsole.copyTaskToClipboard",
+          "when": "false"
+        },
+        {
+          "command": "nxConsole.pinCommand",
+          "when": "false"
+        },
+        {
+          "command": "nxConsole.unpinCommand",
           "when": "false"
         },
         {
@@ -461,6 +479,16 @@
         "command": "nxConsole.editCommonCommands",
         "title": "Edit Common Commands",
         "icon": "$(pencil)"
+      },
+      {
+        "command": "nxConsole.pinCommand",
+        "title": "Pin to Top",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "nxConsole.unpinCommand",
+        "title": "Unpin",
+        "icon": "$(pinned)"
       },
       {
         "command": "nxConsole.showProjectConfiguration",
