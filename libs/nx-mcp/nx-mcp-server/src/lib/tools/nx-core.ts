@@ -54,10 +54,23 @@ export function registerNxCoreTools(
         telemetry?.logUsage('ai.tool-call', {
           tool: NX_DOCS,
         });
-        const docsPages = await getDocsContext(userQuery);
-        return {
-          content: [{ type: 'text', text: getDocsPrompt(docsPages) }],
-        };
+        try {
+          const docsPages = await getDocsContext(userQuery);
+          const text = docsPages.length
+            ? getDocsPrompt(docsPages)
+            : 'No documentation sections matched this query.';
+          return { content: [{ type: 'text', text }] };
+        } catch {
+          return {
+            isError: true,
+            content: [
+              {
+                type: 'text',
+                text: 'Nx docs search is unavailable right now. This does not mean there are no matching docs. Read the docs at https://nx.dev/llms.txt',
+              },
+            ],
+          };
+        }
       },
     });
   }

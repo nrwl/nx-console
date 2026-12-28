@@ -1,4 +1,4 @@
-import { httpRequest } from '@nx-console/shared-utils';
+import { HttpError, httpRequest } from '@nx-console/shared-utils';
 
 export type ChatTurn = {
   role: 'user' | 'assistant';
@@ -28,17 +28,30 @@ export async function getDocsContext(
     content: userQuery,
   });
 
-  const req = await httpRequest({
-    url: 'https://nx.dev/api/query-ai-embeddings',
-    type: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: JSON.stringify({
-      messages,
-    }),
-  });
+  try {
+    const req = await httpRequest({
+      timeout: 10000,
+      url: 'https://nx.dev/api/query-ai-embeddings',
+      type: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: JSON.stringify({
+        messages,
+      }),
+    });
 
-  const response = JSON.parse(req.responseText);
-  return response.context.pageSections;
+    const response = JSON.parse(req.responseText);
+    return response.context.pageSections;
+  } catch (error) {
+    // nx.dev currently returns HTTP 500 even when the search found no matches.
+    if (
+      error instanceof HttpError &&
+      error.status === 500 &&
+      JSON.parse(error.responseText)?.error === 'No results found.'
+    ) {
+      return [];
+    }
+    throw error;
+  }
 }
 
 export function getDocsPrompt(docsPages: DocsPageSection[]): string {
