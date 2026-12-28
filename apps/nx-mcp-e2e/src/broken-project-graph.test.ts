@@ -4,7 +4,6 @@ import {
   defaultVersion,
   e2eCwd,
   newWorkspace,
-  simpleReactWorkspaceOptions,
   uniq,
 } from '@nx-console/shared-e2e-utils';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,7 +19,7 @@ describe('broken project graph', () => {
   beforeAll(async () => {
     newWorkspace({
       name: workspaceName,
-      options: simpleReactWorkspaceOptions,
+      options: { preset: 'apps' },
     });
 
     // Break the nx.json file by introducing a syntax error
@@ -79,9 +78,8 @@ describe('broken project graph', () => {
       '--method tools/call --tool-name nx_workspace',
     );
 
-    // Should return some result even if it includes error information
     expect(result.content).toBeDefined();
-    // The content should mention the error or still provide partial information
     expect(result.content[0].text).toBeDefined();
+    expect(result.structuredContent.errors?.[0]?.message).toContain('nx.json');
   });
 });
