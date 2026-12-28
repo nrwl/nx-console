@@ -64,7 +64,7 @@ async function main() {
   const mcpServer = new McpServer(
     {
       name: 'Nx MCP',
-      version: '0.0.1',
+      version: getPackageVersion(),
     },
     {
       instructions: mcpServerInstructions,
@@ -253,7 +253,7 @@ async function main() {
 
   /* eslint-disable no-empty */
   let exiting = false;
-  const exitHandler = (signal: NodeJS.Signals) => {
+  const exitHandler = (signal: NodeJS.Signals, exitCode = 1) => {
     if (exiting) return;
     exiting = true;
 
@@ -301,7 +301,7 @@ async function main() {
       killGroup(process.pid);
     } catch (e) {
     } finally {
-      process.exit(1);
+      process.exit(exitCode);
     }
   };
 
@@ -352,7 +352,7 @@ async function main() {
         const sessionMcpServer = new McpServer(
           {
             name: 'Nx MCP',
-            version: '0.0.1',
+            version: getPackageVersion(),
           },
           {
             instructions: mcpServerInstructions,
@@ -434,12 +434,13 @@ async function main() {
     await serverWrapper.getMcpServer().connect(transport);
     mcpStdioConnected = true;
 
-    transport.onclose = () => exitHandler('SIGINT');
+    // A client closing the connection is a normal shutdown, not a failure
+    transport.onclose = () => exitHandler('SIGINT', 0);
 
     // Handle stdin close (client disconnect) - the MCP SDK doesn't detect EOF
     process.stdin.on('end', () => {
       logger.log('stdin closed, shutting down...');
-      exitHandler('SIGINT');
+      exitHandler('SIGINT', 0);
     });
   }
 
